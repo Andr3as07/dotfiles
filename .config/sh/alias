@@ -159,6 +159,52 @@ choose() { echo "${@:$((RANDOM % $# + 1)):1}"; }
 confirm() { read -p "$1 [y/N] " r; [[ $r =~ ^[Yy]$ ]]; }
 retry() { n=$1; shift; for i in $(seq $n); do "$@" && return; done; }
 genpass() { tr -dc 'A-Za-z0-9!@#$%^&*' < /dev/urandom | head -c "${1:-20}"; echo; }
+
+# Password generators with at least 128 bits each; optional NUM prints that many
+#   genpass-apple   6 pseudowords, one digit, one capital: xudmec-4ambyj-tavric-mumpub-mydVop-bypjyp
+#   genpass-monkey  26 chars of lowercase Crockford base32:  nz5ej2kypkvcw0rn5cvhs6qxtm
+#   genpass-xkcd    word count, then 1-6 letter dictionary words: 8-curple-suntan-Rugby-stella-...
+# Plain sh + awk so bash and zsh share it; randomness comes from /dev/urandom.
+_genpass() {
+    [ $# -le 2 ] && case ${2:-1} in *[!0-9]*|0*) false ;; esac ||
+        { echo "usage: genpass-$1 [NUM]" >&2; return 1; }
+    od -An -v -tu4 /dev/urandom | LC_ALL=C awk -v mode="$1" -v count="${2:-1}" -v dict=/usr/share/dict/words '
+    function next32() {
+        while (bi >= bn) { if ((getline line) <= 0) exit 1; bn = split(line, buf); bi = 0 }
+        return buf[++bi] + 0
+    }
+    # uniform integer in [0, n); rejection sampling avoids modulo bias
+    function rnd(n,  lim, r) { lim = 4294967296 - 4294967296 % n; do r = next32(); while (r >= lim); return r % n }
+    function pick(set) { return substr(set, rnd(length(set)) + 1, 1) }
+    BEGIN {
+        if (mode == "xkcd") {
+            while ((getline w < dict) > 0) if (w ~ /^[a-zA-Z]+$/ && length(w) <= 6) words[++N] = w
+            if (N < 2) { print "genpass-xkcd: no usable words in " dict > "/dev/stderr"; exit 1 }
+            x = 128 * log(2) / log(N); n = int(x); if (n < x) n++    # ceil(128 / log2(N))
+        }
+        for (i = 0; i < count; i++) {
+            s = ""
+            if (mode == "monkey") {
+                for (j = 0; j < 26; j++) s = s pick("abcdefghjkmnpqrstvwxyz0123456789")
+            } else if (mode == "xkcd") {
+                s = n; for (j = 0; j < n; j++) s = s "-" words[rnd(N) + 1]
+            } else {
+                for (j = 0; j < 6; j++) {
+                    if (j) s = s "-"
+                    for (k = 1; k <= 6; k++) s = s pick(substr("cvccvc", k, 1) == "c" ? "bcdfghjklmnpqrstvwxz" : "aeiouy")
+                }
+                p = rnd(6) * 7 + rnd(2) * 5 + 1    # first or last letter of a random word
+                s = substr(s, 1, p - 1) rnd(10) substr(s, p + 1)
+                do p = rnd(length(s)) + 1; while (substr(s, p, 1) !~ /[a-z]/)
+                s = substr(s, 1, p - 1) toupper(substr(s, p, 1)) substr(s, p + 1)
+            }
+            print s
+        }
+    }'
+}
+genpass-apple()  { _genpass apple "$@"; }
+genpass-monkey() { _genpass monkey "$@"; }
+genpass-xkcd()   { _genpass xkcd "$@"; }
 decolor() { sed 's/\x1b\[[0-9;]*m//g'; }
 notify() { "$@"; notify-send "Done" "$* finished"; }
 diffc() { diff <($1) <($2); }
