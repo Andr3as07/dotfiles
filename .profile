@@ -21,6 +21,11 @@ if [ -d "$HOME/.cargo/bin" ] ; then
     PATH="$HOME/.cargo/bin:$PATH"
 fi
 
+# Sandboxed Claude Code launcher; shadows ~/.local/bin/claude (claude-unsafe skips it)
+if [ -d "$HOME/dump/vibe/learn/sandbox/bin" ] ; then
+    PATH="$HOME/dump/vibe/learn/sandbox/bin:$PATH"
+fi
+
 export EDITOR=nvim
 export VISUAL=nvim
 
