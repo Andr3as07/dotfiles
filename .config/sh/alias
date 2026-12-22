@@ -91,13 +91,13 @@ ts() { local s; s=$(tmux ls -F '#S' 2>/dev/null | fzf --height 40% --reverse) &&
 # Jump to a project and open its session in one step
 tz() { cd "$@" && tdir; }
 
-# Go back to the main session
-alias tm='ta main'
+# Go to the main session, creating it if needed
+alias tm='tmux has-session -t "=main" 2>/dev/null || tmux new-session -d -s main; ta main'
 
-# Kill a session (the current one if no name given), moving to main first
+# Kill a session (the current one if no name given), moving to main first if it exists
 tk() {
   local s=${1:-$(tmux display -p '#S')}
-  [ -n "$TMUX" ] && [ "$s" = "$(tmux display -p '#S')" ] && tmux switch-client -t main
+  [ -n "$TMUX" ] && [ "$s" = "$(tmux display -p '#S')" ] && tmux has-session -t "=main" 2>/dev/null && tmux switch-client -t main
   tmux kill-session -t "=$s"
 }
 
