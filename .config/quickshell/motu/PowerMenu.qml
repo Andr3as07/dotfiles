@@ -36,8 +36,8 @@ Panel {
             id: buttons
 
             model: [
-                { icon: "\u{F0341}", label: "Lock", command: ["swaylock", "-f", "-c", String(Theme.bg).slice(1)], hold: false },
-                { icon: "\u{F186}", label: "Suspend", command: ["systemctl", "suspend"], hold: false },
+                { icon: "\u{F0341}", label: "Lock", command: ["sh", Quickshell.shellPath("lock.sh")], hold: false },
+                { icon: "\u{F186}", label: "Suspend", command: ["sh", "-c", 'sh "$0" && systemctl suspend', Quickshell.shellPath("lock.sh")], hold: false },
                 { icon: "\u{F0343}", label: "Log Out", command: ["swaymsg", "exit"], hold: true },
                 { icon: "\u{F0450}", label: "Reboot", command: ["systemctl", "reboot"], hold: true },
                 { icon: "\u{F0425}", label: "Power Off", command: ["systemctl", "poweroff"], hold: true }

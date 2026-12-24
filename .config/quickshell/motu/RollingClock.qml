@@ -8,7 +8,7 @@ Row {
     property date time
     property font font
     property color color: Theme.fg
-    readonly property bool seconds: Config.clock.seconds
+    property bool seconds: Config.clock.seconds
     readonly property bool half: Config.clock.twelveHour
     readonly property int hour: half ? time.getHours() % 12 || 12 : time.getHours()
     readonly property string text: String(hour).padStart(2, "0") + Qt.formatDateTime(time, "mmss")

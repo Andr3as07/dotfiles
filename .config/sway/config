@@ -62,10 +62,11 @@ output * bg ~/.local/state/motu/wallpaper fill $bg
 # your displays after another 300 seconds, and turn your screens back on when
 # resumed. It will also lock your screen before your computer goes to sleep.
 #
+# Motu's lock screen, with swaylock as the fallback.
 # Caffeinate in Motu holds off the timeout, but not the lock before sleep
 exec swayidle -w \
-         timeout 600 'swaylock -f -c 000000' \
-         before-sleep 'swaylock -f -c 000000'
+         timeout 600 '~/.config/quickshell/motu/lock.sh' \
+         before-sleep '~/.config/quickshell/motu/lock.sh'
 
 ### Input configuration
 #

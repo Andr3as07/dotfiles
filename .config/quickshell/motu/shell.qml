@@ -78,7 +78,12 @@ ShellRoot {
             Brightness.step(percent);
             Osd.show("brightness");
         }
+        // Use lock.sh instead, it waits and has a fallback
+        function lock(): void { Lock.lock(); }
+        function isLocked(): bool { return Lock.secure; }
     }
+
+    LockScreen {}
 
     onLevelsChanged: if (levels.some(l => l > 0)) audible.restart()
 
