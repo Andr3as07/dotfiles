@@ -14,7 +14,13 @@ Item {
     readonly property int gap: 7
     readonly property var list: SystemTray.items.values.filter(item => item.status !== Status.Passive)
     readonly property alias hovered: hover.hovered
+    property var opened: null // the one whose menu is open
     signal menuRequested(var item)
+    signal activated
+
+    function centerOf(item) {
+        return gap + Math.max(0, list.indexOf(item)) * (size + gap) + size / 2;
+    }
 
     width: active ? list.length * (size + gap) : 0
     height: size
@@ -63,7 +69,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: width / 2
-                color: area.containsMouse ? Theme.surface : Theme.bg
+                color: area.containsMouse || tray.opened === bubble.modelData ? Theme.surface : Theme.bg
 
                 Behavior on color {
                     ColorAnimation { duration: 120 }
@@ -96,9 +102,14 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: event => {
                     const item = bubble.modelData;
-                    if (event.button === Qt.MiddleButton) item.secondaryActivate();
-                    else if (item.hasMenu && (event.button === Qt.RightButton || item.onlyMenu)) tray.menuRequested(item);
-                    else if (event.button === Qt.LeftButton) item.activate();
+                    if (event.button === Qt.MiddleButton) {
+                        item.secondaryActivate();
+                    } else if (item.hasMenu && (event.button === Qt.RightButton || item.onlyMenu)) {
+                        tray.menuRequested(item);
+                    } else if (event.button === Qt.LeftButton) {
+                        item.activate();
+                        tray.activated();
+                    }
                 }
                 onWheel: event => bubble.modelData.scroll(event.angleDelta.y, false)
             }

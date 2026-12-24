@@ -146,7 +146,7 @@ ShellRoot {
                 night: night,
                 theme: theme,
                 wallpaper: wallpaper,
-                tray: trayMenu
+                tray: peek // the menu hangs below its bubble
             })
 
             screen: modelData
@@ -156,19 +156,20 @@ ShellRoot {
             // Fixed at the largest size plus the shadow, only the island inside it is animated
             readonly property int maxHeight: 820
             readonly property int shadowRoom: 32
-            implicitWidth: Math.max(theme.implicitWidth + 2 * shadowRoom, 900) // room for the tray's bubbles
+            implicitWidth: Math.max(theme.implicitWidth + 2 * shadowRoom, 1100) // room for the tray
             implicitHeight: 8 + maxHeight + shadowRoom
 
             // Clicks next to the island go through
             mask: Region {
                 item: island
                 Region { item: tray }
+                Region { item: window.mode === "tray" ? dropdown : null }
             }
             // Overlay is above fullscreen windows and the click catcher
             WlrLayershell.layer: mode || popping || adjusting ? WlrLayer.Overlay : WlrLayer.Top
             WlrLayershell.keyboardFocus: mode && !root.confirming ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-            onPanelChanged: if (mode) panel.forceActiveFocus()
+            onPanelChanged: if (mode && mode !== "tray") panel.forceActiveFocus()
 
             // Holds off swayidle's lock (see the Sway config), but not the one before suspend
             IdleInhibitor {
@@ -197,17 +198,81 @@ ShellRoot {
                 when: window.panel === peek
             }
 
+            RectangularShadow {
+                anchors.fill: dropdown
+                visible: dropdown.visible
+                opacity: dropdown.opacity
+                radius: dropdown.radius
+                offset.y: 4
+                blur: 20
+                color: "#66000000"
+            }
+
+            // The menu of a tray icon, grows out from behind its bubble and hangs centered below it
+            ClippingRectangle {
+                id: dropdown
+
+                readonly property bool open: window.mode === "tray"
+                property real center: tray.x + tray.centerOf(trayMenu.item)
+
+                x: Math.min(center - width / 2, window.width - width - window.shadowRoom)
+                y: open ? island.y + tray.size + tray.gap : island.y
+                width: open ? trayMenu.implicitWidth : tray.size
+                height: open ? Math.min(trayMenu.implicitHeight, window.maxHeight - tray.size - tray.gap) : tray.size
+                radius: Math.min(height / 2, 26)
+                color: Theme.bg
+                opacity: open ? 1 : 0
+                visible: opacity > 0
+
+                // Slides over when another icon's menu is opened
+                Behavior on center {
+                    enabled: dropdown.open
+                    CriticalSpring { speed: 0.4 }
+                }
+                Behavior on y {
+                    CriticalSpring { speed: 0.4 }
+                }
+                Behavior on width {
+                    id: dropWidening
+                    BouncySpring { speed: 0.35; travel: Math.abs(dropWidening.targetValue - dropdown.width) }
+                }
+                Behavior on height {
+                    id: dropHeightening
+                    BouncySpring { speed: 0.35; travel: Math.abs(dropHeightening.targetValue - dropdown.height) }
+                }
+                Behavior on opacity {
+                    CriticalSpring { speed: 0.5 }
+                }
+
+                // Clicks between the entries don't close it
+                MouseArea {
+                    anchors.fill: parent
+                }
+
+                TrayPage {
+                    id: trayMenu
+                    active: dropdown.open
+                    onActiveChanged: if (active) forceActiveFocus()
+                    onClosed: root.close()
+                }
+            }
+
             // Below the island, the bubbles come out from behind it
             TrayBubbles {
                 id: tray
                 x: island.x + island.width
                 y: island.y
                 active: window.panel === peek
+                opened: dropdown.open ? trayMenu.item : null
                 onHoveredChanged: hoverSettled.restart()
                 onMenuRequested: item => {
+                    const other = dropdown.open && trayMenu.item !== item;
                     trayMenu.item = item;
-                    root.toggle("tray", window.modelData.name);
+                    if (!other) root.toggle("tray", window.modelData.name);
                 }
+                onActivated: if (dropdown.open) root.close()
+                // Its program has quit
+                onListChanged: if (dropdown.open && !list.includes(trayMenu.item)) root.close()
             }
 
             RectangularShadow {
@@ -277,7 +342,10 @@ ShellRoot {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: window.pill ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: if (window.pill) window.expanded = true
+                    onClicked: {
+                        if (window.mode === "tray") root.close();
+                        else if (window.pill) window.expanded = true;
+                    }
                 }
 
                 Row {
@@ -381,12 +449,6 @@ ShellRoot {
                     active: window.mode === "auth"
                     flow: polkit.flow
                     accepted: root.authorized
-                }
-
-                TrayPage {
-                    id: trayMenu
-                    active: window.mode === "tray"
-                    onClosed: root.close()
                 }
 
                 ControlCenter {
