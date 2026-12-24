@@ -160,6 +160,8 @@ ShellRoot {
             // Fixed at the largest size plus the shadow, only the island inside it is animated
             readonly property int maxHeight: 820
             readonly property int shadowRoom: 32
+            readonly property int top: Config.notch ? 0 : 8 // distance of the island from the edge
+            readonly property int bubbleTop: Config.notch ? 4 : 8
             implicitWidth: Math.max(theme.implicitWidth + 2 * shadowRoom, 1100) // room for the bubbles
             implicitHeight: 8 + maxHeight + shadowRoom
 
@@ -221,7 +223,7 @@ ShellRoot {
                 property Bubbles side: rightBubbles // where the icon is
                 property real center: side.x + side.centerOf(trayMenu.item)
                 readonly property real restX: Math.max(window.shadowRoom, Math.min(center - width / 2, window.width - width - window.shadowRoom))
-                property real restY: open ? 8 + side.size + side.gap : 8
+                property real restY: window.bubbleTop + (open ? side.size + side.gap : 0)
                 readonly property Lean lean: Lean {
                     active: dropHover.hovered
                     cursor: dropHover.point.scenePosition
@@ -282,7 +284,7 @@ ShellRoot {
             // Below the island, the bubbles come out from behind it
             component SideBubbles: Bubbles {
                 id: bubbles
-                y: island.y
+                y: window.bubbleTop + island.lean.y
                 active: window.panel === peek
                 monitor: window.modelData.name
                 opened: dropdown.open && dropdown.side === bubbles ? trayMenu.item : null
@@ -323,6 +325,16 @@ ShellRoot {
                 color: "#66000000"
             }
 
+            Ear {
+                visible: Config.notch
+                x: island.x - size
+            }
+            Ear {
+                visible: Config.notch
+                rightSide: true
+                x: island.x + island.width - 1
+            }
+
             // Unlike clip: true, this also clips to the rounded corners
             ClippingRectangle {
                 id: island
@@ -331,17 +343,20 @@ ShellRoot {
                     active: hover.hovered
                     cursor: hover.point.scenePosition
                     centerX: window.width / 2
-                    centerY: 8 + island.height / 2
+                    centerY: window.top + island.height / 2
                     reachX: island.width / 2
                     reachY: island.height / 2
                     pullX: 7
+                    pullY: Config.notch ? 0 : 4 // a notch stays on the edge
                 }
 
                 x: (parent.width - width) / 2 + lean.x
-                y: 8 + lean.y
+                y: window.top + lean.y
                 width: window.panel?.implicitWidth ?? Math.max(132, pillRow.width + 30)
                 height: Math.min(window.panel?.implicitHeight ?? 35, window.maxHeight)
                 radius: Math.min(height / 2, 26)
+                topLeftRadius: Config.notch ? 0 : radius
+                topRightRadius: Config.notch ? 0 : radius
                 color: Theme.bg
 
                 Behavior on width {

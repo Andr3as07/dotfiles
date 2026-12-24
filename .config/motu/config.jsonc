@@ -1,6 +1,8 @@
 // Settings of Motu, applied as soon as this file is saved.
 // Leave anything out to get its default, which is what's written here.
 {
+    "notch": false, // attached to the top edge instead of floating below it
+
     "clock": {
         "twelveHour": false, // 3:04 PM instead of 15:04
         "seconds": true

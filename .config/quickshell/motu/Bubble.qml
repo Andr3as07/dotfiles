@@ -34,7 +34,9 @@ Item {
     y: lean.y
     width: size
     height: size
-    visible: distance > -size - 19
+    visible: opacity > 0
+    // Only as far as it is out: it's lower than a notch, and shadows would add up
+    opacity: Math.max(0, Math.min(1, 1 + distance / size))
     scale: area.pressed && clickable ? 0.92 : area.containsMouse ? 1.08 : 1
 
     Behavior on distance {
@@ -48,8 +50,6 @@ Item {
 
     RectangularShadow {
         anchors.fill: parent
-        // Only as far as it is out, or they add up below the island
-        opacity: Math.max(0, Math.min(1, 1 + bubble.distance / bubble.size))
         radius: width / 2
         offset.y: 4
         blur: 20
