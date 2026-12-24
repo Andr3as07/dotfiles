@@ -1,0 +1,82 @@
+[
+  {
+    "name": "anime", "background": "#14121f", "foreground": "#e6e1f5", "accent": "#b79af0",
+    "colors": ["#262338", "#e88098", "#8fbf9f", "#d8a878", "#7c86d8", "#a07ad8", "#6fc3b0", "#cbc5dd",
+               "#69648a", "#f59bb0", "#a8d4b6", "#ebc196", "#99a2ec", "#b79af0", "#8cd9c8", "#f3f0fb"]
+  },
+  {
+    "name": "ariadne", "background": "#020c0c", "foreground": "#f5efe0", "accent": "#3fd0ae",
+    "colors": ["#1e2622", "#f0716b", "#6cc08b", "#d9b95b", "#5aa9b8", "#cf8793", "#3fd0ae", "#d8d3c5",
+               "#6b736e", "#ff8a84", "#86d6a2", "#ecd07a", "#78c2cf", "#e3a2ac", "#5bdcbe", "#f5efe0"]
+  },
+  {
+    "name": "catppuccin", "background": "#1e1e2e", "foreground": "#cdd6f4", "accent": "#89b4fa",
+    "colors": ["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de",
+               "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"]
+  },
+  {
+    "name": "dracula", "background": "#282a36", "foreground": "#f8f8f2", "accent": "#bd93f9",
+    "colors": ["#000000", "#ff5555", "#50fa7b", "#f1fa8c", "#bd93f9", "#ff79c6", "#8be9fd", "#bfbfbf",
+               "#4d4d4d", "#ff6e67", "#5af78e", "#f4f99d", "#caa9fa", "#ff92d0", "#9aedfe", "#e6e6e6"]
+  },
+  {
+    "name": "e-ink", "background": "#f2f0ea", "foreground": "#2a2a2a", "accent": "#4a4a4a",
+    "colors": ["#dcd9d0", "#9b3b36", "#4f6b45", "#8a6a20", "#3f5b7a", "#744a70", "#3c6a6a", "#55534e",
+               "#8e8b82", "#b04a44", "#5f7d54", "#9c7a2c", "#4f6d8f", "#875a83", "#4b7d7d", "#1a1a1a"]
+  },
+  {
+    "name": "everblush", "background": "#141b1e", "foreground": "#dadada", "accent": "#67b0e8",
+    "colors": ["#232a2d", "#e57474", "#8ccf7e", "#e5c76b", "#67b0e8", "#c47fd5", "#6cbfbf", "#b3b9b8",
+               "#2d3437", "#ef7e7e", "#96d988", "#f4d67a", "#71baf2", "#ce89df", "#67cbe7", "#bdc3c2"]
+  },
+  {
+    "name": "everforest", "background": "#2d353b", "foreground": "#d3c6aa", "accent": "#a7c080",
+    "colors": ["#475258", "#e67e80", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#d3c6aa",
+               "#859289", "#e67e80", "#a7c080", "#dbbc7f", "#7fbbb3", "#d699b6", "#83c092", "#e6dcc3"]
+  },
+  {
+    "name": "gruvbox", "background": "#282828", "foreground": "#ebdbb2", "accent": "#fabd2f",
+    "colors": ["#282828", "#cc241d", "#98971a", "#d79921", "#458588", "#b16286", "#689d6a", "#a89984",
+               "#928374", "#fb4934", "#b8bb26", "#fabd2f", "#83a598", "#d3869b", "#8ec07c", "#ebdbb2"]
+  },
+  {
+    "name": "horizon", "background": "#1c1e26", "foreground": "#d5d8da", "accent": "#59e1e3",
+    "colors": ["#232530", "#e95678", "#29d398", "#fab795", "#26bbd9", "#ee64ac", "#59e1e3", "#d5d8da",
+               "#6c6f93", "#ec6a88", "#3fdaa4", "#fbc3a7", "#3fc4de", "#f075b5", "#6be4e6", "#e6e8ea"]
+  },
+  {
+    "name": "industrial", "background": "#0a0a0a", "foreground": "#d0d0d0", "accent": "#b4b4b4",
+    "colors": ["#1c1c1c", "#c25b56", "#8a9a7b", "#c4a05a", "#7f95a8", "#9d859c", "#86a3a0", "#b4b4b4",
+               "#5c5c5c", "#d8736e", "#a3b394", "#d9b872", "#98aec1", "#b59db4", "#9fbbb8", "#ececec"]
+  },
+  {
+    "name": "kanagawa", "background": "#1f1f28", "foreground": "#dcd7ba", "accent": "#7e9cd8",
+    "colors": ["#16161d", "#c34043", "#76946a", "#c0a36e", "#7e9cd8", "#957fb8", "#6a9589", "#c8c093",
+               "#727169", "#e82424", "#98bb6c", "#e6c384", "#7fb4ca", "#938aa9", "#7aa89f", "#dcd7ba"]
+  },
+  {
+    "name": "monokai", "background": "#272822", "foreground": "#f8f8f2", "accent": "#a6e22e",
+    "colors": ["#272822", "#f92672", "#a6e22e", "#f4bf75", "#66d9ef", "#ae81ff", "#a1efe4", "#f8f8f2",
+               "#75715e", "#f92672", "#a6e22e", "#f4bf75", "#66d9ef", "#ae81ff", "#a1efe4", "#f9f8f5"]
+  },
+  {
+    "name": "nord", "background": "#2e3440", "foreground": "#d8dee9", "accent": "#88c0d0",
+    "colors": ["#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
+               "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4"]
+  },
+  {
+    "name": "rose-pine", "background": "#191724", "foreground": "#e0def4", "accent": "#c4a7e7",
+    "colors": ["#26233a", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4",
+               "#6e6a86", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4"]
+  },
+  {
+    "name": "solarized", "background": "#002b36", "foreground": "#eee8d5", "accent": "#2aa198",
+    "colors": ["#073642", "#dc322f", "#859900", "#b58900", "#268bd2", "#d33682", "#2aa198", "#eee8d5",
+               "#586e75", "#dc322f", "#859900", "#b58900", "#268bd2", "#d33682", "#2aa198", "#fdf6e3"]
+  },
+  {
+    "name": "tokyonight", "background": "#1a1b26", "foreground": "#c0caf5", "accent": "#7aa2f7",
+    "colors": ["#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6",
+               "#414868", "#ff899d", "#9fe044", "#faba4a", "#8db0ff", "#c7a9ff", "#a4daff", "#c0caf5"]
+  }
+]
