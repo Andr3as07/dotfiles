@@ -30,7 +30,7 @@ Item {
                 anchors.bottom: parent.bottom
                 width: 2
                 height: Math.max(2, bars.levels[index] || 0)
-                color: Theme.accent
+                color: Theme.second
                 antialiasing: true
 
                 Behavior on height {

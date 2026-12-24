@@ -120,7 +120,7 @@ Item {
 
     component LoadRings: Item {
         Ring { radius: 11.5; value: Load.cpu; tint: Theme.accent }
-        Ring { radius: 6.5; value: Load.memory; tint: Theme.soft }
+        Ring { radius: 6.5; value: Load.memory; tint: Theme.second }
     }
 
     component TrayIcon: Item {

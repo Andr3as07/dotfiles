@@ -19,7 +19,7 @@ ClippingRectangle {
         width: slider.height + (slider.width - slider.height) * Math.max(0, Math.min(1, slider.value))
         height: slider.height
         radius: slider.radius
-        color: slider.dimmed ? Theme.dimmed : Theme.accent
+        color: slider.dimmed ? Theme.dimmed : Theme.second
 
         Behavior on width {
             CriticalSpring { speed: 0.7 }
@@ -30,7 +30,7 @@ ClippingRectangle {
         x: 13
         anchors.verticalCenter: parent.verticalCenter
         text: slider.icon
-        color: slider.dimmed ? Theme.fg : Theme.ink
+        color: slider.dimmed ? Theme.fg : Theme.secondInk
         font.family: Config.fonts.icons
         font.pixelSize: 16
     }

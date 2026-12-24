@@ -46,7 +46,7 @@ Panel {
             width: parent.width * Math.max(0, Math.min(1, osd.value))
             height: parent.height
             radius: parent.radius
-            color: osd.muted ? Theme.dimmed : Theme.accent
+            color: osd.muted ? Theme.dimmed : Theme.second
 
             Behavior on width {
                 CriticalSpring { speed: 0.6 }

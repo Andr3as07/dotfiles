@@ -19,6 +19,9 @@ Singleton {
     property color accent: shown.accent
     property color red: shown.colors[1]
     property color ink: inkOf(shown) // text on the accent color
+    // For levels, so sliders and bars stand apart from what is switched on or selected
+    property color second: secondOf(shown)
+    readonly property color secondInk: pickInk(second, bg, fg)
 
     // Surfaces and text, from the background towards the foreground
     readonly property color row: mix(bg, fg, 0.06)
@@ -40,6 +43,7 @@ Singleton {
     Behavior on bg { ColorAnimation { duration: 200 } }
     Behavior on fg { ColorAnimation { duration: 200 } }
     Behavior on accent { ColorAnimation { duration: 200 } }
+    Behavior on second { ColorAnimation { duration: 200 } }
     Behavior on red { ColorAnimation { duration: 200 } }
     Behavior on ink { ColorAnimation { duration: 200 } }
 
@@ -65,10 +69,17 @@ Singleton {
         return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
     }
     // Background or foreground, whichever stands out more
+    function pickInk(on, background, foreground) {
+        const light = luminance(on);
+        return Math.abs(luminance(background) - light) > Math.abs(luminance(foreground) - light) ? background : foreground;
+    }
     function inkOf(theme) {
-        const accent = luminance(theme.accent);
-        return Math.abs(luminance(theme.background) - accent) > Math.abs(luminance(theme.foreground) - accent)
-            ? theme.background : theme.foreground;
+        return pickInk(theme.accent, theme.background, theme.foreground);
+    }
+    // The theme's magenta, or its cyan where the accent is almost the same
+    function secondOf(theme) {
+        const a = Qt.color(theme.accent), b = Qt.color(theme.colors[5]);
+        return Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b) > 0.25 ? theme.colors[5] : theme.colors[6];
     }
 
     // Everywhere: the island, Sway's borders and bar, and through pywal the terminals
