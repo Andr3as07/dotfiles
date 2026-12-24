@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Services.Notifications
 
 Panel {
     id: popup
@@ -15,6 +16,7 @@ Panel {
             card.title = n.summary;
             card.body = n.body;
             card.icon = card.iconOf(n);
+            card.urgent = n.urgency === NotificationUrgency.Critical;
         }
     }
 
@@ -24,7 +26,7 @@ Panel {
         y: 6
         width: parent.width - 12
         radius: 20
-        color: "transparent"
+        base: "transparent"
         onClicked: if (popup.active) Notifs.open(Notifs.popup)
         onDismissed: if (popup.active) Notifs.popup.dismiss()
     }

@@ -9,6 +9,8 @@ Rectangle {
     property string title
     property string body
     property string icon // url, empty shows a bell
+    property bool urgent: false
+    property color base: Theme.row
     signal clicked
     signal dismissed
 
@@ -25,7 +27,7 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + 22
     radius: 17
-    color: Theme.row
+    color: urgent ? Theme.mix(Theme.bg, Theme.red, 0.17) : base
 
     MouseArea {
         anchors.fill: parent
@@ -39,7 +41,7 @@ Rectangle {
         width: 32
         height: 32
         radius: 16
-        color: Theme.surface
+        color: !card.urgent ? Theme.surface : card.icon ? Theme.mix(Theme.bg, Theme.red, 0.35) : Theme.red
 
         IconImage {
             anchors.centerIn: parent
@@ -50,8 +52,8 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             visible: !card.icon
-            text: "\u{F009A}"
-            color: Theme.accent
+            text: card.urgent ? "\u{F0026}" : "\u{F009A}" // alert, bell
+            color: card.urgent ? Theme.pickInk(Theme.red, Theme.bg, Theme.fg) : Theme.accent
             font.family: Config.fonts.icons
             font.pixelSize: 16
         }
@@ -69,12 +71,13 @@ Rectangle {
         Text {
             width: parent.width
             visible: text
-            text: card.app
+            text: (card.urgent ? ["Urgent", card.app] : [card.app]).filter(part => part).join(" \u00B7 ")
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: Theme.muted
+            color: card.urgent ? Theme.mix(Theme.red, Theme.fg, 0.35) : Theme.muted // some reds are too dark
             font.family: Config.fonts.text
             font.pixelSize: 11
+            font.weight: card.urgent ? Font.DemiBold : Font.Normal
         }
 
         Text {
@@ -96,7 +99,7 @@ Rectangle {
             wrapMode: Text.Wrap
             maximumLineCount: 5
             elide: Text.ElideRight
-            color: Theme.muted
+            color: card.urgent ? Theme.soft : Theme.muted
             font.family: Config.fonts.text
             font.pixelSize: 11
         }

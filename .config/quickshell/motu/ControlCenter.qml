@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Services.Notifications
 
 Page {
     id: center
@@ -231,6 +232,7 @@ Page {
                     title: modelData?.summary ?? ""
                     body: modelData?.body ?? ""
                     icon: modelData ? iconOf(modelData) : ""
+                    urgent: modelData?.urgency === NotificationUrgency.Critical
                     onClicked: if (center.active) Notifs.open(modelData)
                     onDismissed: if (center.active) modelData.dismiss()
                 }
