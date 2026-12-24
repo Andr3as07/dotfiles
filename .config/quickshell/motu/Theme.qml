@@ -12,11 +12,13 @@ Singleton {
     property string preview: "" // shown on the island only, while browsing
     readonly property var current: find(preview) ?? find(Settings.theme) ?? find("ariadne")
 
-    property color bg: current.background
-    property color fg: current.foreground
-    property color accent: current.accent
-    property color red: current.colors[1]
-    property color ink: inkOf(current) // text on the accent color
+    readonly property var shown: Config.black ? onBlack(current) : current
+
+    property color bg: shown.background
+    property color fg: shown.foreground
+    property color accent: shown.accent
+    property color red: shown.colors[1]
+    property color ink: inkOf(shown) // text on the accent color
 
     // Surfaces and text, from the background towards the foreground
     readonly property color row: mix(bg, fg, 0.06)
@@ -46,6 +48,17 @@ Singleton {
     }
     function mix(a, b, amount) {
         return Qt.rgba(a.r + (b.r - a.r) * amount, a.g + (b.g - a.g) * amount, a.b + (b.b - a.b) * amount, 1);
+    }
+    // Light themes swap their text for the light background color and get brighter accents
+    function onBlack(theme) {
+        if (luminance(theme.foreground) > 0.5) return Object.assign({}, theme, { background: "#000000" });
+        const brighten = color => mix(Qt.color(color), Qt.color(theme.background), 0.45);
+        return Object.assign({}, theme, {
+            background: "#000000",
+            foreground: theme.background,
+            accent: brighten(theme.accent),
+            colors: theme.colors.map(brighten)
+        });
     }
     function luminance(color) {
         const c = Qt.color(color);

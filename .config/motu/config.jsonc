@@ -2,6 +2,7 @@
 // Leave anything out to get its default, which is what's written here.
 {
     "notch": false, // attached to the top edge instead of floating below it
+    "black": false, // black background instead of the theme's
 
     "clock": {
         "twelveHour": false, // 3:04 PM instead of 15:04
