@@ -4,6 +4,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.I3
 import Quickshell.Io
+import Quickshell.Services.Polkit
 import Quickshell.Wayland
 import Quickshell.Widgets
 
@@ -17,13 +18,23 @@ ShellRoot {
     property string themeBack: "" // where the theme and wallpaper pages return to
 
     function toggle(newMode, screenName) {
+        if (polkit.isActive) return; // only answered or cancelled on its page
         if (mode === newMode) return close();
         openScreen = screenName ?? I3.focusedMonitor?.name ?? Quickshell.screens[0].name;
         themeBack = "";
         mode = newMode;
     }
     function close() {
-        mode = "";
+        if (!polkit.isActive) mode = "";
+    }
+
+    // Programs that want admin rights
+    PolkitAgent {
+        id: polkit
+        onIsActiveChanged: {
+            if (isActive) root.openScreen = I3.focusedMonitor?.name ?? Quickshell.screens[0].name;
+            root.mode = isActive ? "auth" : "";
+        }
     }
 
     // quickshell -p <this folder>/shell.qml ipc call island launcher
@@ -100,6 +111,7 @@ ShellRoot {
             readonly property Panel panel: panels[mode] ?? (adjusting ? Osd.kind === "workspaces" ? workspaces : osd : popping ? popup : expanded ? details : hovered ? peek : null)
             readonly property bool pill: panel === null || panel === peek // its clock is showing
             readonly property var panels: ({
+                auth: auth,
                 launcher: launcher,
                 power: power,
                 control: control,
@@ -322,6 +334,12 @@ ShellRoot {
                 NotificationPopup {
                     id: popup
                     active: window.panel === popup
+                }
+
+                AuthPage {
+                    id: auth
+                    active: window.mode === "auth"
+                    flow: polkit.flow
                 }
 
                 ControlCenter {
