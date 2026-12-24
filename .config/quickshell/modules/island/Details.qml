@@ -19,6 +19,7 @@ Panel {
 
     readonly property var player: Media.player
 
+    implicitWidth: 490
     implicitHeight: 74
 
     Item {
@@ -107,7 +108,7 @@ Panel {
 
     Item {
         anchors.horizontalCenter: parent.horizontalCenter
-        width: 90
+        width: 110
         height: parent.height
 
         Column {

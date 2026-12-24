@@ -8,7 +8,7 @@ Item {
     id: drum
 
     property int digit
-    property int order: 0 // later columns start a moment after the earlier ones
+    property int order: 0 // higher ones start a moment later
     property font font
     property color color
 
@@ -46,7 +46,7 @@ Item {
         landAt = -1;
         landFrom = null;
         landing = null;
-        if (total) frames.restart();
+        if (total && visible) frames.restart(); // the other view's clock saves the work
         else rest();
     }
 
