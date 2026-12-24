@@ -1,8 +1,7 @@
 import QtQuick
-import Quickshell.Services.UPower
 import Quickshell.Widgets
 
-// What the pill shows on hover: song, clock with date, network and mouse battery
+// What the pill shows after a click: song, clock with date, network and mouse battery
 Panel {
     id: details
 
@@ -19,8 +18,6 @@ Panel {
     signal controlRequested
 
     readonly property var player: Media.player
-    // UPower calls every Logitech receiver device a keyboard, so go by the name
-    readonly property var mouse: UPower.devices.values.find(d => /mouse/i.test(d.model)) ?? null
 
     implicitHeight: 74
 
@@ -171,49 +168,8 @@ Panel {
                 font.pixelSize: 17
             }
 
-            // Battery: rounded body with the charge as fill, and a small tip
-            Row {
-                id: battery
-
-                readonly property real charge: details.mouse?.percentage ?? 0
-
-                visible: details.mouse !== null
+            MouseBattery {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 1
-
-                Rectangle {
-                    width: 28
-                    height: 15
-                    radius: 5
-                    color: "transparent"
-                    border.color: Theme.muted
-
-                    Rectangle {
-                        x: 2
-                        y: 2
-                        width: (parent.width - 4) * battery.charge
-                        height: parent.height - 4
-                        radius: 3
-                        color: battery.charge > 0.2 ? Theme.accent : Theme.red
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: Math.round(battery.charge * 100)
-                        color: battery.charge > 0.6 ? Theme.ink : Theme.fg
-                        font.family: "Inter"
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
-                    }
-                }
-
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 2
-                    height: 5
-                    radius: 1
-                    color: Theme.muted
-                }
             }
         }
 

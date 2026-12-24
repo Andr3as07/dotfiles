@@ -15,6 +15,11 @@ Singleton {
     property string target: "" // where a window was just moved to
     property var visibleOn: ({}) // workspace name by monitor
     property int moved: 0 // id of the moved window
+    property string peekedOn: "" // monitor whose hovered pill already lists them
+
+    function show(output) {
+        if (output !== peekedOn) Osd.show("workspaces", output);
+    }
 
     // Where a window is in the tree, null if it's gone
     function locate(node, id, place = {}) {
@@ -38,12 +43,12 @@ Singleton {
                 if (root.visibleOn[output] === name) return;
                 root.visibleOn[output] = name;
                 root.target = "";
-                Osd.show("workspaces", output);
+                root.show(output);
             } else if (event.type === "workspace" && data.change === "urgent") {
                 // Also sent when it is over. With Peace on, only the dot next to the clock appears.
                 if (!data.current.urgent || Settings.peace) return;
                 root.target = "";
-                Osd.show("workspaces", data.current.output);
+                root.show(data.current.output);
             } else if (event.type === "workspace" && data.change === "move") {
                 visible.running = true;
             } else if (event.type === "window" && data.change === "move") {
@@ -75,7 +80,7 @@ Singleton {
                 const { output, workspace } = root.locate(JSON.parse(text), root.moved) ?? {};
                 if (!workspace || workspace.startsWith("__i3") || workspace === I3.focusedWorkspace?.name) return;
                 root.target = workspace;
-                Osd.show("workspaces", output); // where it went, each monitor only lists its own
+                root.show(output); // where it went, each monitor only lists its own
             }
         }
     }

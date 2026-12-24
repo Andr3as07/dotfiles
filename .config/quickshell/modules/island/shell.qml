@@ -94,9 +94,11 @@ ShellRoot {
             readonly property string mode: root.openScreen === modelData.name ? root.mode : ""
             readonly property bool popping: Notifs.popup !== null && Notifs.popupScreen === modelData.name
             property bool hovered: false
+            property bool expanded: false // clicked, until the mouse leaves
             // What the island shows right now, null is the plain pill
             readonly property bool adjusting: Osd.shown && Osd.screen === modelData.name
-            readonly property Panel panel: panels[mode] ?? (adjusting ? Osd.kind === "workspaces" ? workspaces : osd : popping ? popup : hovered ? details : null)
+            readonly property Panel panel: panels[mode] ?? (adjusting ? Osd.kind === "workspaces" ? workspaces : osd : popping ? popup : expanded ? details : hovered ? peek : null)
+            readonly property bool pill: panel === null || panel === peek // its clock is showing
             readonly property var panels: ({
                 launcher: launcher,
                 power: power,
@@ -149,6 +151,13 @@ ShellRoot {
                 when: window.popping
             }
 
+            Binding {
+                target: Spaces
+                property: "peekedOn"
+                value: window.modelData.name
+                when: window.panel === peek
+            }
+
             RectangularShadow {
                 anchors.fill: island
                 radius: island.radius
@@ -199,25 +208,32 @@ ShellRoot {
 
                 HoverHandler {
                     id: hover
-                    onHoveredChanged: hoverSettled.restart()                }
+                    onHoveredChanged: hoverSettled.restart()
+                }
 
                 // Ignores the pointer just passing over the pill
                 Timer {
                     id: hoverSettled
                     interval: 120
-                    onTriggered: window.hovered = hover.hovered
+                    onTriggered: {
+                        window.hovered = hover.hovered;
+                        if (!hover.hovered) window.expanded = false;
+                    }
                 }
 
-                // Catches clicks between the buttons, so they don't close the island
+                // Expands the pill. Also catches clicks between the buttons, so they don't close the island
                 MouseArea {
                     anchors.fill: parent
+                    cursorShape: window.pill ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: if (window.pill) window.expanded = true
                 }
 
                 Row {
+                    id: pillRow
                     // Not centerIn: that rounds to whole pixels, so the slide would step
                     x: (parent.width - width) / 2
                     y: Math.round((35 - height) / 2)
-                    opacity: window.panel ? 0 : 1
+                    opacity: window.pill ? 1 : 0
                     visible: opacity > 0
 
                     Behavior on opacity {
@@ -270,6 +286,13 @@ ShellRoot {
                             color: Theme.red
                         }
                     }
+                }
+
+                Peek {
+                    id: peek
+                    active: window.panel === peek
+                    monitor: window.modelData.name
+                    middle: pillRow.width
                 }
 
                 Details {
