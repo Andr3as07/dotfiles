@@ -1,0 +1,88 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// The user's settings from ~/.config/motu/config.jsonc, applied as soon as the file is saved.
+// Anything missing there keeps its default from here. What Motu itself changes is in Settings.
+Singleton {
+    id: root
+
+    readonly property var defaults: ({
+        clock: { seconds: true },
+        bubbles: { left: ["load", "screenshot", "color", "power"], tray: true },
+        motion: { bounce: 1, pull: 1 },
+        popups: { notification: 5, indicator: 1.5 },
+        fonts: { text: "Inter", clock: "GeistMono Nerd Font", icons: "GeistMono Nerd Font" },
+        folders: { screenshots: "~/Pictures/Screenshots", wallpapers: "~/Pictures/Wallpapers" },
+        nightLight: { latitude: 52.5, longitude: 13.4 },
+        terminal: "alacritty -e"
+    })
+    property var values: defaults
+
+    readonly property var clock: values.clock
+    readonly property var bubbles: values.bubbles
+    readonly property var motion: values.motion
+    readonly property var popups: values.popups
+    readonly property var fonts: values.fonts
+    readonly property var folders: values.folders
+    readonly property var nightLight: values.nightLight
+    readonly property string terminal: values.terminal
+
+    // JSON with // and /* */ comments and trailing commas. Strings are matched first, so
+    // nothing inside them is touched.
+    function parse(text) {
+        const keepStrings = (match, string) => string ?? "";
+        return JSON.parse(text
+            .replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, keepStrings)
+            .replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, keepStrings));
+    }
+
+    // The defaults with what the user set, collecting what doesn't fit in "problems"
+    function merge(base, user, path, problems) {
+        const kind = value => Array.isArray(value) ? "list" : value === null ? "null" : typeof value;
+        const result = Object.assign({}, base);
+        for (const key in user) {
+            const name = path + key;
+            if (!(key in base)) problems.push(name + " is unknown");
+            else if (kind(user[key]) !== kind(base[key])) problems.push(name + " should be a " + kind(base[key]).replace("boolean", "true or false").replace("object", "{ } block"));
+            else if (kind(base[key]) === "object") result[key] = merge(base[key], user[key], name + ".", problems);
+            else if (kind(base[key]) === "number" && user[key] < 0 && !name.startsWith("nightLight.")) problems.push(name + " can't be negative");
+            else result[key] = user[key];
+        }
+        return result;
+    }
+
+    function expand(folder) {
+        return folder.replace(/^~(?=\/|$)/, Quickshell.env("HOME")).replace(/\/+$/, "");
+    }
+
+    function load(text) {
+        const problems = [];
+        try {
+            const user = parse(text.trim() || "{}");
+            if (typeof user !== "object" || user === null || Array.isArray(user)) throw new Error("it should be one { } block");
+            const merged = merge(defaults, user, "", problems);
+            for (const name of merged.bubbles.left)
+                if (!defaults.bubbles.left.includes(name)) problems.push("There is no bubble " + JSON.stringify(name));
+            values = merged;
+        } catch (error) {
+            problems.push("Not applied: " + error.message); // the last good values stay
+        }
+        if (!problems.length) return;
+        console.warn("config.jsonc:", problems.join(", "));
+        Quickshell.execDetached(["notify-send", "-a", "Motu", "Problem in config.jsonc", problems.join("\n")]);
+    }
+
+    FileView {
+        id: file
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/motu/config.jsonc"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false // the file is optional
+        onFileChanged: reload()
+        onLoaded: root.load(text())
+        onLoadFailed: root.values = root.defaults
+    }
+}

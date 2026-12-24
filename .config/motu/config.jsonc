@@ -1,0 +1,47 @@
+// Settings of Motu, applied as soon as this file is saved.
+// Leave anything out to get its default, which is what's written here.
+{
+    "clock": {
+        "seconds": true
+    },
+
+    // Around the pill while the mouse is on it
+    "bubbles": {
+        // From the pill outwards: "load", "screenshot", "color" and "power"
+        "left": ["load", "screenshot", "color", "power"],
+        // The apps in the system tray, on the right
+        "tray": true
+    },
+
+    // 0 is none, 1 is normal, 2 is twice as much
+    "motion": {
+        "bounce": 1, // how far things overshoot before they settle
+        "pull": 1 // how far the pill leans towards the mouse
+    },
+
+    // Seconds until they go away
+    "popups": {
+        "notification": 5,
+        "indicator": 1.5 // volume, brightness and workspaces
+    },
+
+    "fonts": {
+        "text": "Inter",
+        "clock": "GeistMono Nerd Font", // fixed width, or the digits jump around
+        "icons": "GeistMono Nerd Font" // has to be a Nerd Font
+    },
+
+    "folders": {
+        "screenshots": "~/Pictures/Screenshots",
+        "wallpapers": "~/Pictures/Wallpapers" // a folder in it named like a theme belongs to that theme
+    },
+
+    // Decides when sunset and sunrise are
+    "nightLight": {
+        "latitude": 52.5,
+        "longitude": 13.4
+    },
+
+    // For apps from the launcher that run in a terminal, their command is added at the end
+    "terminal": "alacritty -e"
+}
