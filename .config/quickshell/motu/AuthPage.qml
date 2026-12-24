@@ -116,7 +116,7 @@ Panel {
             width: 54
             height: 54
             radius: 27
-            color: page.accepted ? Theme.accent : Theme.mix(Theme.surface, tint, 0.13)
+            color: page.accepted ? Theme.green : Theme.mix(Theme.surface, tint, 0.13)
             scale: page.accepted ? 1.1 : 1
 
             Behavior on scale {
@@ -130,7 +130,7 @@ Panel {
             Icon {
                 anchors.centerIn: parent
                 text: page.accepted ? "\u{F033F}" : "\u{F033E}" // lock-open, lock
-                color: page.accepted ? Theme.ink : badge.tint
+                color: page.accepted ? Theme.greenInk : badge.tint
                 font.pixelSize: 25
             }
 

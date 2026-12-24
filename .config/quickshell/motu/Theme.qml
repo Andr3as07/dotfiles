@@ -17,7 +17,9 @@ Singleton {
     property color bg: shown.background
     property color fg: shown.foreground
     property color accent: shown.accent
-    property color red: shown.colors[1]
+    property color red: shown.colors[1] // warnings
+    property color green: shown.colors[2] // success
+    readonly property color greenInk: pickInk(green, bg, fg)
     property color ink: inkOf(shown) // text on the accent color
     // For levels, so sliders and bars stand apart from what is switched on or selected
     property color second: secondOf(shown)
@@ -45,6 +47,7 @@ Singleton {
     Behavior on accent { ColorAnimation { duration: 200 } }
     Behavior on second { ColorAnimation { duration: 200 } }
     Behavior on red { ColorAnimation { duration: 200 } }
+    Behavior on green { ColorAnimation { duration: 200 } }
     Behavior on ink { ColorAnimation { duration: 200 } }
 
     function find(name) {
