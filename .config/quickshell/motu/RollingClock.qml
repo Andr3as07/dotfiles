@@ -1,6 +1,7 @@
 import QtQuick
 
-// HH:mm:ss, the digits that change roll to their new value
+// The time as set in the config: 24 or 12 hours, with or without seconds.
+// The digits that change roll to their new value.
 Row {
     id: clock
 
@@ -8,7 +9,9 @@ Row {
     property font font
     property color color: Theme.fg
     readonly property bool seconds: Config.clock.seconds
-    readonly property string text: Qt.formatDateTime(time, "HHmmss")
+    readonly property bool half: Config.clock.twelveHour
+    readonly property int hour: half ? time.getHours() % 12 || 12 : time.getHours()
+    readonly property string text: String(hour).padStart(2, "0") + Qt.formatDateTime(time, "mmss")
 
     component Digit: RollingDigit {
         required property int index
@@ -23,12 +26,22 @@ Row {
         font: clock.font
     }
 
-    Digit { index: 0 }
+    Digit { index: 0; visible: !clock.half || clock.hour > 9 }
     Digit { index: 1 }
-    Colon {}
+    Colon { id: colon }
     Digit { index: 2 }
     Digit { index: 3 }
     Colon { visible: clock.seconds }
     Digit { index: 4; visible: clock.seconds }
     Digit { index: 5; visible: clock.seconds }
+    Text {
+        anchors.baseline: colon.baseline
+        visible: clock.half
+        leftPadding: clock.font.pixelSize / 4
+        text: clock.time.getHours() < 12 ? "AM" : "PM"
+        color: Theme.muted
+        font.family: Config.fonts.text
+        font.pixelSize: Math.round(clock.font.pixelSize * 0.62)
+        font.weight: Font.DemiBold
+    }
 }

@@ -23,7 +23,7 @@ Singleton {
     readonly property string caffeinateStatus: statusOf(caffeinate, saved.caffeinateUntil)
 
     function statusOf(on, until) {
-        return !on ? "Off" : until ? "Until " + Qt.formatDateTime(new Date(until), "HH:mm") : "On";
+        return !on ? "Off" : until ? "Until " + Config.time(new Date(until)) : "On";
     }
     // "hour", "2hours", "morning" (the next 8:00) or "always", which has no end
     function endOf(mode) {

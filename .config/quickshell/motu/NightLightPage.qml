@@ -29,11 +29,11 @@ Page {
         }
         ListRow {
             text: "Sunset"
-            value: Qt.formatDateTime(page.sun[1], "HH:mm")
+            value: Config.time(page.sun[1])
         }
         ListRow {
             text: "Sunrise"
-            value: Qt.formatDateTime(page.sun[0], "HH:mm")
+            value: Config.time(page.sun[0])
         }
     }
 }

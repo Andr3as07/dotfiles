@@ -19,7 +19,7 @@ Panel {
 
     readonly property var player: Media.player
 
-    implicitWidth: 490
+    implicitWidth: 516
     implicitHeight: 74
 
     Item {
@@ -108,7 +108,7 @@ Panel {
 
     Item {
         anchors.horizontalCenter: parent.horizontalCenter
-        width: 110
+        width: 136 // for "12:00:00 PM"
         height: parent.height
 
         Column {
