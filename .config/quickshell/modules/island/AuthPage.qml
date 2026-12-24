@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 
 // Asks for the password when a program wants admin rights (polkit)
 Panel {
@@ -8,12 +9,26 @@ Panel {
     // Copied, so the text stays while the page fades out after the request is gone
     property string message
     property string action
+    property string account // whose password is needed, when it isn't yours
     readonly property bool waiting: flow !== null && !flow.isResponseRequired // for the password check
+    // Not flow.failed: choosing the account counts as a failure there
+    property bool submitted: false
+    property bool rejected: false
 
     function submit() {
         if (!active || !flow?.isResponseRequired) return;
+        submitted = true;
+        rejected = false;
         flow.submit(password.text);
         password.clear();
+    }
+
+    Connections {
+        target: page.flow
+        function onAuthenticationFailed() {
+            page.rejected = page.submitted;
+            page.submitted = false;
+        }
     }
 
     implicitWidth: 380
@@ -23,9 +38,15 @@ Panel {
     onActiveChanged: password.clear()
     onFlowChanged: {
         password.clear();
+        submitted = false;
+        rejected = false;
         if (!flow) return;
         message = flow.message;
         action = flow.actionId;
+        // Any admin may confirm, and the first one is preselected. Prefer the current user.
+        const me = flow.identities.find(i => !i.isGroup && i.string === Quickshell.env("USER"));
+        account = me ? "" : flow.selectedIdentity?.string ?? "";
+        if (me && flow.selectedIdentity !== me) flow.selectedIdentity = me;
     }
 
     component Button: Rectangle {
@@ -114,7 +135,7 @@ Panel {
             height: 36
             radius: 12
             color: Theme.row
-            border.color: page.flow?.failed ? Theme.red : password.text ? Theme.accent : Theme.surface
+            border.color: page.rejected ? Theme.red : password.text ? Theme.accent : Theme.surface
 
             TextInput {
                 id: password
@@ -135,7 +156,7 @@ Panel {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !password.text
-                    text: page.waiting ? "Checking..." : page.flow?.inputPrompt || "Password:"
+                    text: page.waiting ? (page.submitted ? "Checking..." : "") : (page.account ? page.account + ": " : "") + (page.flow?.inputPrompt || "Password:")
                     textFormat: Text.PlainText
                     color: Theme.faint
                     font: password.font
@@ -153,10 +174,10 @@ Panel {
                 anchors.rightMargin: 9
                 anchors.verticalCenter: parent.verticalCenter
                 // PAM's own message, for example about a fingerprint reader or a locked account
-                text: page.flow?.supplementaryMessage || (page.flow?.failed ? "That didn't work, try again" : "")
+                text: page.flow?.supplementaryMessage || (page.rejected ? "That didn't work, try again" : "")
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
-                color: page.flow?.failed || page.flow?.supplementaryIsError ? Theme.red : Theme.muted
+                color: page.rejected || page.flow?.supplementaryIsError ? Theme.red : Theme.muted
                 font.family: "Inter"
                 font.pixelSize: 11
             }
