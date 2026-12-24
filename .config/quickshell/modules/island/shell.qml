@@ -156,13 +156,14 @@ ShellRoot {
             // Fixed at the largest size plus the shadow, only the island inside it is animated
             readonly property int maxHeight: 820
             readonly property int shadowRoom: 32
-            implicitWidth: Math.max(theme.implicitWidth + 2 * shadowRoom, 1100) // room for the tray
+            implicitWidth: Math.max(theme.implicitWidth + 2 * shadowRoom, 1100) // room for the bubbles
             implicitHeight: 8 + maxHeight + shadowRoom
 
             // Clicks next to the island go through
             mask: Region {
                 item: island
-                Region { item: tray }
+                Region { item: tray.active ? tray : null }
+                Region { item: tools.active ? tools : null }
                 Region { item: window.mode === "tray" ? dropdown : null }
             }
             // Overlay is above fullscreen windows and the click catcher
@@ -275,6 +276,20 @@ ShellRoot {
                 onListChanged: if (dropdown.open && !list.includes(trayMenu.item)) root.close()
             }
 
+            ToolBubbles {
+                id: tools
+                x: island.x - width
+                y: island.y
+                active: window.panel === peek
+                monitor: window.modelData.name
+                onHoveredChanged: hoverSettled.restart()
+                onGrabbing: {
+                    root.close();
+                    window.hovered = false;
+                }
+                onPowerRequested: root.toggle("power", window.modelData.name)
+            }
+
             RectangularShadow {
                 anchors.fill: island
                 radius: island.radius
@@ -333,7 +348,7 @@ ShellRoot {
                     id: hoverSettled
                     interval: 120
                     onTriggered: {
-                        window.hovered = hover.hovered || tray.hovered;
+                        window.hovered = hover.hovered || tray.hovered || tools.hovered;
                         if (!window.hovered) window.expanded = false;
                     }
                 }
