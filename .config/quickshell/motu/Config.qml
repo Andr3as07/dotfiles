@@ -12,6 +12,7 @@ Singleton {
     readonly property var defaults: ({
         notch: false,
         black: false,
+        screenCorners: 0,
         clock: { twelveHour: false, seconds: true },
         bubbles: { left: ["load", "screenshot", "color", "power"], right: ["tray"] },
         motion: { bounce: 1, pull: 1 },
@@ -25,6 +26,7 @@ Singleton {
 
     readonly property bool notch: values.notch
     readonly property bool black: values.black
+    readonly property int screenCorners: values.screenCorners
     readonly property var clock: values.clock
     readonly property var bubbles: values.bubbles
     readonly property var motion: values.motion

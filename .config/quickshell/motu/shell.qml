@@ -121,6 +121,8 @@ ShellRoot {
         }
     }
 
+    ScreenCorners {}
+
     Variants {
         model: Quickshell.screens
 
