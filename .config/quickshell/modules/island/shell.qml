@@ -32,9 +32,31 @@ ShellRoot {
     PolkitAgent {
         id: polkit
         onIsActiveChanged: {
-            if (isActive) root.openScreen = I3.focusedMonitor?.name ?? Quickshell.screens[0].name;
-            root.mode = isActive ? "auth" : "";
+            if (isActive) {
+                root.authorized = false;
+                success.stop();
+                root.openScreen = I3.focusedMonitor?.name ?? Quickshell.screens[0].name;
+                root.mode = "auth";
+            } else {
+                Qt.callLater(root.finishAuth); // success is only reported after this
+            }
         }
+        // Not with Connections, which let go of the request before it reports success
+        onFlowChanged: flow?.authenticationSucceeded.connect(() => root.authorized = true)
+    }
+    function finishAuth() {
+        if (polkit.isActive || mode !== "auth") return;
+        if (authorized) success.restart();
+        else mode = "";
+    }
+
+    // Shows the open lock for a moment, without holding up the keyboard or mouse
+    property bool authorized: false
+    readonly property bool confirming: mode === "auth" && authorized
+    Timer {
+        id: success
+        interval: 1100
+        onTriggered: if (root.confirming) root.mode = ""
     }
 
     // quickshell -p <this folder>/shell.qml ipc call island launcher
@@ -82,7 +104,7 @@ ShellRoot {
         PanelWindow {
             required property var modelData
             screen: modelData
-            visible: root.mode !== ""
+            visible: root.mode !== "" && !root.confirming
             anchors { top: true; bottom: true; left: true; right: true }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
@@ -139,7 +161,7 @@ ShellRoot {
             mask: Region { item: island } // clicks next to the island go through
             // Overlay is above fullscreen windows and the click catcher
             WlrLayershell.layer: mode || popping || adjusting ? WlrLayer.Overlay : WlrLayer.Top
-            WlrLayershell.keyboardFocus: mode ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: mode && !root.confirming ?WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             onPanelChanged: if (mode) panel.forceActiveFocus()
 
@@ -340,6 +362,7 @@ ShellRoot {
                     id: auth
                     active: window.mode === "auth"
                     flow: polkit.flow
+                    accepted: root.authorized
                 }
 
                 ControlCenter {

@@ -14,7 +14,7 @@ Panel {
     // Not flow.failed: choosing the account counts as a failure there
     property bool submitted: false
     property bool rejected: false
-    property bool accepted: false
+    property bool accepted: false // shrinks to an open lock
     property bool revealed: false
 
     function submit() {
@@ -33,12 +33,9 @@ Panel {
             page.submitted = false;
             if (page.rejected) shake.restart();
         }
-        function onAuthenticationSucceeded() {
-            page.accepted = true;
-        }
     }
 
-    implicitWidth: 380
+    implicitWidth: accepted ? 200 : 380
     implicitHeight: column.implicitHeight + 34
     onDone: flow?.cancelAuthenticationRequest()
     Keys.onEscapePressed: done()
@@ -49,7 +46,6 @@ Panel {
         rejected = false;
         revealed = false;
         if (!flow) return;
-        accepted = false; // not above, it shows while fading out
         message = flow.message;
         action = flow.actionId;
         // Any admin may confirm, and the first one is preselected. Prefer the current user.
@@ -121,6 +117,11 @@ Panel {
             height: 54
             radius: 27
             color: page.accepted ? Theme.accent : Theme.mix(Theme.surface, tint, 0.13)
+            scale: page.accepted ? 1.1 : 1
+
+            Behavior on scale {
+                BouncySpring { speed: 0.4; overshoot: 0.6 }
+            }
 
             Behavior on color {
                 ColorAnimation { duration: 150 }
@@ -175,7 +176,7 @@ Panel {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: "Authentication Required"
+                text: page.accepted ? "Authenticated" : "Authentication Required"
                 color: Theme.fg
                 font.family: "Inter"
                 font.pixelSize: 17
@@ -184,6 +185,7 @@ Panel {
 
             Text {
                 width: parent.width
+                visible: !page.accepted
                 horizontalAlignment: Text.AlignHCenter
                 text: page.message
                 textFormat: Text.PlainText
@@ -200,7 +202,7 @@ Panel {
         // Whose password it is
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: page.account !== ""
+            visible: page.account !== "" && !page.accepted
             width: who.width + 22
             height: 26
             radius: 13
@@ -234,6 +236,7 @@ Panel {
 
         Rectangle {
             id: field
+            visible: !page.accepted
             width: parent.width
             height: 44
             radius: 15
@@ -317,6 +320,7 @@ Panel {
             // PAM's own message, for example about a fingerprint reader
             readonly property string info: page.flow?.supplementaryMessage || (page.rejected ? "That didn't work, try again" : "")
 
+            visible: !page.accepted
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: info || page.action
@@ -328,6 +332,7 @@ Panel {
         }
 
         Row {
+            visible: !page.accepted
             width: parent.width
             spacing: 8
 
