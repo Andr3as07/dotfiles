@@ -106,6 +106,7 @@ ShellRoot {
                 bluetooth: bluetooth,
                 audio: audio,
                 peace: peace,
+                caffeinate: caffeinate,
                 night: night,
                 theme: theme,
                 wallpaper: wallpaper
@@ -116,7 +117,7 @@ ShellRoot {
             exclusiveZone: 0 // sit below the sway bar, reserve no space
             color: "transparent"
             // Fixed at the largest size plus the shadow, only the island inside it is animated
-            readonly property int maxHeight: 760
+            readonly property int maxHeight: 820
             readonly property int shadowRoom: 32
             implicitWidth: theme.implicitWidth + 2 * shadowRoom
             implicitHeight: 8 + maxHeight + shadowRoom
@@ -127,6 +128,12 @@ ShellRoot {
             WlrLayershell.keyboardFocus: mode ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             onPanelChanged: if (mode) panel.forceActiveFocus()
+
+            // Holds off swayidle's lock (see the Sway config), but not the one before suspend
+            IdleInhibitor {
+                window: window
+                enabled: Settings.caffeinate
+            }
 
             Binding {
                 target: Osd
@@ -345,6 +352,12 @@ ShellRoot {
                 PeacePage {
                     id: peace
                     active: window.mode === "peace"
+                    onDone: root.mode = "control"
+                }
+
+                CaffeinatePage {
+                    id: caffeinate
+                    active: window.mode === "caffeinate"
                     onDone: root.mode = "control"
                 }
 

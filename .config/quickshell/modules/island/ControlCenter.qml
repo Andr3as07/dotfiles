@@ -95,6 +95,18 @@ Page {
             onSwitched: Settings.setPeace(Settings.peace ? "" : "always")
         }
         PageTile {
+            page: "caffeinate"
+            icon: "\u{F0176}"
+            title: "Caffeinate"
+            subtitle: Settings.caffeinateStatus
+            on: Settings.caffeinate
+            switchable: center.active
+            onSwitched: Settings.setCaffeinate(Settings.caffeinate ? "" : "always")
+        }
+    }
+
+    TileRow {
+        PageTile {
             page: "theme"
             icon: "\u{F03D8}"
             title: "Theme"

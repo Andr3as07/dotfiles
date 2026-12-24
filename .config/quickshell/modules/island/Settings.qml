@@ -16,33 +16,44 @@ Singleton {
     property alias nightTemperature: saved.nightTemperature
     readonly property bool peace: saved.peace // change with setPeace
     readonly property string peaceMode: saved.peaceMode
-    readonly property string peaceStatus: !peace ? "Off" : saved.peaceUntil
-        ? "Until " + Qt.formatDateTime(new Date(saved.peaceUntil), "HH:mm") : "On"
+    readonly property string peaceStatus: statusOf(peace, saved.peaceUntil)
+    readonly property bool caffeinate: saved.caffeinateMode !== "" // change with setCaffeinate
+    readonly property string caffeinateMode: saved.caffeinateMode
+    readonly property string caffeinateStatus: statusOf(caffeinate, saved.caffeinateUntil)
 
-    // "hour", "morning" (the next 8:00) or "always"; "" switches it off
+    function statusOf(on, until) {
+        return !on ? "Off" : until ? "Until " + Qt.formatDateTime(new Date(until), "HH:mm") : "On";
+    }
+    // "hour", "2hours", "morning" (the next 8:00) or "always", which has no end
+    function endOf(mode) {
+        if (mode === "hour") return Date.now() + 3600000;
+        if (mode === "2hours") return Date.now() + 7200000;
+        if (mode !== "morning") return 0;
+        const morning = new Date();
+        if (morning.getHours() >= 8) morning.setDate(morning.getDate() + 1);
+        return morning.setHours(8, 0, 0, 0);
+    }
+    // A mode from above; "" switches it off
     function setPeace(mode) {
-        let until = 0;
-        if (mode === "hour") {
-            until = Date.now() + 3600000;
-        } else if (mode === "morning") {
-            const morning = new Date();
-            if (morning.getHours() >= 8) morning.setDate(morning.getDate() + 1);
-            until = morning.setHours(8, 0, 0, 0);
-        }
-        saved.peaceUntil = until;
+        saved.peaceUntil = endOf(mode);
         saved.peaceMode = mode;
         saved.peace = mode !== "";
     }
-    function checkPeace() {
+    function setCaffeinate(mode) {
+        saved.caffeinateUntil = endOf(mode);
+        saved.caffeinateMode = mode;
+    }
+    function checkEnds() {
         if (peace && saved.peaceUntil && Date.now() >= saved.peaceUntil) setPeace("");
+        if (caffeinate && saved.caffeinateUntil && Date.now() >= saved.caffeinateUntil) setCaffeinate("");
     }
 
     // A long timer would stand still during suspend
     SystemClock {
         precision: SystemClock.Minutes
-        onDateChanged: root.checkPeace()
+        onDateChanged: root.checkEnds()
     }
-    Component.onCompleted: checkPeace()
+    Component.onCompleted: checkEnds()
 
     FileView {
         path: Quickshell.statePath("island.json")
@@ -62,6 +73,8 @@ Singleton {
             property bool peace: false
             property string peaceMode: ""
             property real peaceUntil: 0 // ms since 1970, 0 is no end
+            property string caffeinateMode: ""
+            property real caffeinateUntil: 0
             property bool nightLight: false
             property int nightTemperature: 4000 // kelvin
         }
