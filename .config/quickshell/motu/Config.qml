@@ -10,8 +10,8 @@ Singleton {
     id: root
 
     readonly property var defaults: ({
-        clock: { seconds: true },
-        bubbles: { left: ["load", "screenshot", "color", "power"], tray: true },
+        clock: { twelveHour: false, seconds: true },
+        bubbles: { left: ["load", "screenshot", "color", "power"], right: ["tray"] },
         motion: { bounce: 1, pull: 1 },
         popups: { notification: 5, indicator: 1.5 },
         fonts: { text: "Inter", clock: "GeistMono Nerd Font", icons: "GeistMono Nerd Font" },
@@ -46,12 +46,18 @@ Singleton {
         for (const key in user) {
             const name = path + key;
             if (!(key in base)) problems.push(name + " is unknown");
-            else if (kind(user[key]) !== kind(base[key])) problems.push(name + " should be a " + kind(base[key]).replace("boolean", "true or false").replace("object", "{ } block"));
+            else if (kind(user[key]) !== kind(base[key])) problems.push(name + " should be " + ({ boolean: "true or false", object: "a { } block" }[kind(base[key])] ?? "a " + kind(base[key])));
             else if (kind(base[key]) === "object") result[key] = merge(base[key], user[key], name + ".", problems);
             else if (kind(base[key]) === "number" && user[key] < 0 && !name.startsWith("nightLight.")) problems.push(name + " can't be negative");
             else result[key] = user[key];
         }
         return result;
+    }
+
+    // A time of day like "15:04" or "3:04 PM"
+    function time(date) {
+        return !clock.twelveHour ? Qt.formatDateTime(date, "HH:mm")
+            : (date.getHours() % 12 || 12) + Qt.formatDateTime(date, ":mm") + (date.getHours() < 12 ? " AM" : " PM");
     }
 
     function expand(folder) {
@@ -64,9 +70,9 @@ Singleton {
             const user = parse(text.trim() || "{}");
             if (typeof user !== "object" || user === null || Array.isArray(user)) throw new Error("it should be one { } block");
             const merged = merge(defaults, user, "", problems);
-            for (const name of merged.bubbles.left)
-                if (!defaults.bubbles.left.includes(name)) problems.push("There is no bubble " + JSON.stringify(name));
-            values = merged;
+            const known = [...defaults.bubbles.left, ...defaults.bubbles.right];
+            for (const name of [...merged.bubbles.left, ...merged.bubbles.right])
+                if (!known.includes(name)) problems.push("There is no bubble " + JSON.stringify(name));            values = merged;
         } catch (error) {
             problems.push("Not applied: " + error.message); // the last good values stay
         }

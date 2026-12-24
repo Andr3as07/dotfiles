@@ -2,21 +2,22 @@
 // Leave anything out to get its default, which is what's written here.
 {
     "clock": {
+        "twelveHour": false, // 3:04 PM instead of 15:04
         "seconds": true
     },
 
     // Around the pill while the mouse is on it
     "bubbles": {
-        // From the pill outwards: "load", "screenshot", "color" and "power"
+        // Each side from the pill outwards. There are "load", "screenshot", "color", "power",
+        // and "tray" for the icons of running apps.
         "left": ["load", "screenshot", "color", "power"],
-        // The apps in the system tray, on the right
-        "tray": true
+        "right": ["tray"]
     },
 
     // 0 is none, 1 is normal, 2 is twice as much
     "motion": {
         "bounce": 1, // how far things overshoot before they settle
-        "pull": 1 // how far the pill leans towards the mouse
+        "pull": 1 // how far the pill and bubbles lean towards the mouse
     },
 
     // Seconds until they go away

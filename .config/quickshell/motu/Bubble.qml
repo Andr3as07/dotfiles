@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// A round button that slides out from behind the island, for TrayBubbles and ToolBubbles.
-// The parent has the bubbles' "size" and "gap", and touches the island with one side.
+// A round button that slides out from behind the island. The parent is a Bubbles.
 Item {
     id: bubble
 
@@ -21,7 +20,18 @@ Item {
     signal clicked(var event)
     signal scrolled(int delta)
 
-    x: leftSide ? parent.width - distance - size : distance
+    readonly property real restX: leftSide ? parent.width - distance - size : distance
+    readonly property Lean lean: Lean {
+        active: area.containsMouse
+        cursor: bubble.parent?.cursor ?? Qt.point(0, 0)
+        centerX: bubble.restX + bubble.size / 2
+        centerY: bubble.size / 2
+        reachX: bubble.size / 2
+        reachY: bubble.size / 2
+    }
+
+    x: restX + lean.x
+    y: lean.y
     width: size
     height: size
     visible: distance > -size - 19

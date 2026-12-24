@@ -166,8 +166,8 @@ ShellRoot {
             // Clicks next to the island go through
             mask: Region {
                 item: island
-                Region { item: tray.active ? tray : null }
-                Region { item: tools.active ? tools : null }
+                Region { item: leftBubbles.active ? leftBubbles : null }
+                Region { item: rightBubbles.active ? rightBubbles : null }
                 Region { item: window.mode === "tray" ? dropdown : null }
             }
             // Overlay is above fullscreen windows and the click catcher
@@ -218,12 +218,24 @@ ShellRoot {
                 id: dropdown
 
                 readonly property bool open: window.mode === "tray"
-                property real center: tray.x + tray.centerOf(trayMenu.item)
+                property Bubbles side: rightBubbles // where the icon is
+                property real center: side.x + side.centerOf(trayMenu.item)
+                readonly property real restX: Math.max(window.shadowRoom, Math.min(center - width / 2, window.width - width - window.shadowRoom))
+                property real restY: open ? 8 + side.size + side.gap : 8
+                readonly property Lean lean: Lean {
+                    active: dropHover.hovered
+                    cursor: dropHover.point.scenePosition
+                    centerX: dropdown.restX + dropdown.width / 2
+                    centerY: dropdown.restY + dropdown.height / 2
+                    reachX: dropdown.width / 2
+                    reachY: dropdown.height / 2
+                    pullX: 7
+                }
 
-                x: Math.min(center - width / 2, window.width - width - window.shadowRoom)
-                y: open ? island.y + tray.size + tray.gap : island.y
-                width: open ? trayMenu.implicitWidth : tray.size
-                height: open ? Math.min(trayMenu.implicitHeight, window.maxHeight - tray.size - tray.gap) : tray.size
+                x: restX + lean.x
+                y: restY + lean.y
+                width: open ? trayMenu.implicitWidth : side.size
+                height: open ? Math.min(trayMenu.implicitHeight, window.maxHeight - side.size - side.gap) : side.size
                 radius: Math.min(height / 2, 26)
                 color: Theme.bg
                 opacity: open ? 1 : 0
@@ -234,7 +246,7 @@ ShellRoot {
                     enabled: dropdown.open
                     CriticalSpring { speed: 0.4 }
                 }
-                Behavior on y {
+                Behavior on restY {
                     CriticalSpring { speed: 0.4 }
                 }
                 Behavior on width {
@@ -247,6 +259,11 @@ ShellRoot {
                 }
                 Behavior on opacity {
                     CriticalSpring { speed: 0.5 }
+                }
+
+                HoverHandler {
+                    id: dropHover
+                    enabled: dropdown.open
                 }
 
                 // Clicks between the entries don't close it
@@ -263,35 +280,39 @@ ShellRoot {
             }
 
             // Below the island, the bubbles come out from behind it
-            TrayBubbles {
-                id: tray
-                x: island.x + island.width
-                y: island.y
-                active: window.panel === peek
-                opened: dropdown.open ? trayMenu.item : null
-                onHoveredChanged: hoverSettled.restart()
-                onMenuRequested: item => {
-                    const other = dropdown.open && trayMenu.item !== item;
-                    trayMenu.item = item;
-                    if (!other) root.toggle("tray", window.modelData.name);
-                }
-                onActivated: if (dropdown.open) root.close()
-                // Its program has quit
-                onListChanged: if (dropdown.open && !list.includes(trayMenu.item)) root.close()
-            }
-
-            ToolBubbles {
-                id: tools
-                x: island.x - width
+            component SideBubbles: Bubbles {
+                id: bubbles
                 y: island.y
                 active: window.panel === peek
                 monitor: window.modelData.name
+                opened: dropdown.open && dropdown.side === bubbles ? trayMenu.item : null
                 onHoveredChanged: hoverSettled.restart()
                 onGrabbing: {
                     root.close();
                     window.hovered = false;
                 }
                 onPowerRequested: root.toggle("power", window.modelData.name)
+                onMenuRequested: item => {
+                    const other = dropdown.open && (trayMenu.item !== item || dropdown.side !== bubbles);
+                    dropdown.side = bubbles;
+                    trayMenu.item = item;
+                    if (!other) root.toggle("tray", window.modelData.name);
+                }
+                onActivated: if (dropdown.open) root.close()
+                // Its program has quit
+                onListChanged: if (opened && !list.includes(opened)) root.close()
+            }
+
+            SideBubbles {
+                id: leftBubbles
+                leftSide: true
+                x: island.x - width
+                names: Config.bubbles.left
+            }
+            SideBubbles {
+                id: rightBubbles
+                x: island.x + island.width
+                names: Config.bubbles.right
             }
 
             RectangularShadow {
@@ -306,29 +327,19 @@ ShellRoot {
             ClippingRectangle {
                 id: island
 
-                // Leans towards the cursor, like a magnetic button.
-                // Measured from the resting place, or it would chase its own movement.
-                readonly property real pullX: 7 * Config.motion.pull // pixels at the very edge
-                readonly property real pullY: 4 * Config.motion.pull
-                readonly property point cursor: hover.point.scenePosition
-                // Whole pixels, so it comes to rest sharp
-                property real leanX: hover.hovered ? Math.round(lean(cursor.x - window.width / 2, width / 2) * pullX) : 0
-                property real leanY: hover.hovered ? Math.round(lean(cursor.y - 8 - height / 2, height / 2) * pullY) : 0
-
-                function lean(distance, reach) {
-                    return Math.max(-1, Math.min(1, distance / reach));
+                readonly property Lean lean: Lean {
+                    active: hover.hovered
+                    cursor: hover.point.scenePosition
+                    centerX: window.width / 2
+                    centerY: 8 + island.height / 2
+                    reachX: island.width / 2
+                    reachY: island.height / 2
+                    pullX: 7
                 }
 
-                Behavior on leanX {
-                    BouncySpring { speed: 0.25; overshoot: 0.15 }
-                }
-                Behavior on leanY {
-                    BouncySpring { speed: 0.25; overshoot: 0.15 }
-                }
-
-                x: (parent.width - width) / 2 + leanX
-                y: 8 + leanY
-                width: window.panel?.implicitWidth ?? 132
+                x: (parent.width - width) / 2 + lean.x
+                y: 8 + lean.y
+                width: window.panel?.implicitWidth ?? Math.max(132, pillRow.width + 30)
                 height: Math.min(window.panel?.implicitHeight ?? 35, window.maxHeight)
                 radius: Math.min(height / 2, 26)
                 color: Theme.bg
@@ -352,7 +363,7 @@ ShellRoot {
                     id: hoverSettled
                     interval: 120
                     onTriggered: {
-                        window.hovered = hover.hovered || tray.hovered || tools.hovered;
+                        window.hovered = hover.hovered || leftBubbles.hovered || rightBubbles.hovered;
                         if (!window.hovered) window.expanded = false;
                     }
                 }
