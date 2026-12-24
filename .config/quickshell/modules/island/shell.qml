@@ -382,7 +382,7 @@ ShellRoot {
                         playing: audible.running
                     }
 
-                    Text {
+                    RollingClock {
                         id: pillClock
 
                         // Grows into the clock of the details, which does the reverse
@@ -394,8 +394,7 @@ ShellRoot {
 
                         anchors.verticalCenter: parent.verticalCenter
                         width: 2 * Math.ceil(implicitWidth / 2) // even, so it rests on whole pixels
-                        text: Qt.formatDateTime(clock.date, "HH:mm")
-                        color: Theme.fg
+                        time: clock.date
                         font.family: "GeistMono Nerd Font"
                         font.pixelSize: 14
                         font.weight: Font.Medium

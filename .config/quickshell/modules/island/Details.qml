@@ -114,11 +114,10 @@ Panel {
             id: clockColumn
             anchors.centerIn: parent
 
-            Text {
+            RollingClock {
                 id: bigClock
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatDateTime(details.now, "HH:mm")
-                color: Theme.fg
+                time: details.now
                 font.family: "GeistMono Nerd Font"
                 font.pixelSize: 22
                 font.weight: Font.Medium
