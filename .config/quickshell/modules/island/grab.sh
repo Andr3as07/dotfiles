@@ -1,6 +1,6 @@
 #!/bin/sh
 # For the island's bubbles: grab.sh area|screen|color <monitor> <accent color>
-# Screenshots go to the pictures folder and the clipboard, colors only to the clipboard.
+# Screenshots go to Pictures/Screenshots and the clipboard, colors only to the clipboard.
 accent=${3:-#ffffff}
 
 if [ "$1" = color ]; then
@@ -15,7 +15,9 @@ if [ "$1" = color ]; then
 fi
 
 folder=$(xdg-user-dir PICTURES 2>/dev/null)
-file=${folder:-$HOME}/$(date +%Y%m%d_%Hh%Mm%Ss)_grim.png # like grim's own names
+folder=${folder:-$HOME}/Screenshots # GNOME's folder and names
+mkdir -p "$folder"
+file="$folder/Screenshot From $(date '+%Y-%m-%d %H-%M-%S').png"
 if [ "$1" = area ]; then
 	area=$(slurp -d -b '#00000066' -c "$accent" -w 2) || exit 0
 	grim -g "$area" "$file" || exit 1
