@@ -61,6 +61,9 @@ output * bg ~/.local/state/quickshell/wallpaper fill $bg
 # This will lock your screen after 300 seconds of inactivity, then turn off
 # your displays after another 300 seconds, and turn your screens back on when
 # resumed. It will also lock your screen before your computer goes to sleep.
+#
+# Only lock before sleep, not when idle
+exec swayidle -w before-sleep 'swaylock -f -c 000000'
 
 ### Input configuration
 #
