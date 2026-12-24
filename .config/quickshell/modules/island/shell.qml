@@ -1,4 +1,4 @@
-//@ pragma IconTheme breeze
+//@ pragma IconTheme breeze-dark
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -145,7 +145,8 @@ ShellRoot {
                 caffeinate: caffeinate,
                 night: night,
                 theme: theme,
-                wallpaper: wallpaper
+                wallpaper: wallpaper,
+                tray: trayMenu
             })
 
             screen: modelData
@@ -155,13 +156,17 @@ ShellRoot {
             // Fixed at the largest size plus the shadow, only the island inside it is animated
             readonly property int maxHeight: 820
             readonly property int shadowRoom: 32
-            implicitWidth: theme.implicitWidth + 2 * shadowRoom
+            implicitWidth: Math.max(theme.implicitWidth + 2 * shadowRoom, 900) // room for the tray's bubbles
             implicitHeight: 8 + maxHeight + shadowRoom
 
-            mask: Region { item: island } // clicks next to the island go through
+            // Clicks next to the island go through
+            mask: Region {
+                item: island
+                Region { item: tray }
+            }
             // Overlay is above fullscreen windows and the click catcher
             WlrLayershell.layer: mode || popping || adjusting ? WlrLayer.Overlay : WlrLayer.Top
-            WlrLayershell.keyboardFocus: mode && !root.confirming ?WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: mode && !root.confirming ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             onPanelChanged: if (mode) panel.forceActiveFocus()
 
@@ -190,6 +195,19 @@ ShellRoot {
                 property: "peekedOn"
                 value: window.modelData.name
                 when: window.panel === peek
+            }
+
+            // Below the island, the bubbles come out from behind it
+            TrayBubbles {
+                id: tray
+                x: island.x + island.width
+                y: island.y
+                active: window.panel === peek
+                onHoveredChanged: hoverSettled.restart()
+                onMenuRequested: item => {
+                    trayMenu.item = item;
+                    root.toggle("tray", window.modelData.name);
+                }
             }
 
             RectangularShadow {
@@ -250,8 +268,8 @@ ShellRoot {
                     id: hoverSettled
                     interval: 120
                     onTriggered: {
-                        window.hovered = hover.hovered;
-                        if (!hover.hovered) window.expanded = false;
+                        window.hovered = hover.hovered || tray.hovered;
+                        if (!window.hovered) window.expanded = false;
                     }
                 }
 
@@ -363,6 +381,12 @@ ShellRoot {
                     active: window.mode === "auth"
                     flow: polkit.flow
                     accepted: root.authorized
+                }
+
+                TrayPage {
+                    id: trayMenu
+                    active: window.mode === "tray"
+                    onClosed: root.close()
                 }
 
                 ControlCenter {
