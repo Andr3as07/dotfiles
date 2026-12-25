@@ -1,22 +1,31 @@
 // Settings of Motu, applied as soon as this file is saved.
 // Leave anything out to get its default, which is what's written here.
 {
-    "notch": false, // attached to the top edge instead of floating below it
-    "black": false, // black background instead of the theme's
+    // The notch or pill at the top of the screen
+    "notch": {
+        "enabled": false, // a notch attached to the top edge instead of a floating pill
+        "black": false, // black background instead of the theme's
+        "windowGap": 8, // free space above and below the pill, in pixels. A notch only has it below
+
+        // Around it while the mouse is on it
+        "bubbles": {
+            // Each side from the middle outwards. There are "load", "screenshot", "color", "power",
+            // and "tray" for the icons of running apps.
+            "left": ["load", "screenshot", "color", "power"],
+            "right": ["tray"]
+        }
+    },
+
+    "launcher": {
+        // For apps that run in a terminal, their command is added at the end
+        "terminal": "alacritty -e"
+    },
+
     "screenCorners": 0, // rounds the corners of the screen, in pixels. 0 is off, 16 a good start
-    "windowGap": 8, // free space between the pill or notch and the windows below it, in pixels
 
     "clock": {
         "twelveHour": false, // 3:04 PM instead of 15:04
         "seconds": true
-    },
-
-    // Around the pill while the mouse is on it
-    "bubbles": {
-        // Each side from the pill outwards. There are "load", "screenshot", "color", "power",
-        // and "tray" for the icons of running apps.
-        "left": ["load", "screenshot", "color", "power"],
-        "right": ["tray"]
     },
 
     // 0 is none, 1 is normal, 2 is twice as much
@@ -54,8 +63,5 @@
     "nightLight": {
         "latitude": 52.5,
         "longitude": 13.4
-    },
-
-    // For apps from the launcher that run in a terminal, their command is added at the end
-    "terminal": "alacritty -e"
+    }
 }

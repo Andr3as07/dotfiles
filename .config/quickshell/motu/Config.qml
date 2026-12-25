@@ -10,35 +10,37 @@ Singleton {
     id: root
 
     readonly property var defaults: ({
-        notch: false,
-        black: false,
+        notch: {
+            enabled: false,
+            black: false,
+            windowGap: 8,
+            bubbles: { left: ["load", "screenshot", "color", "power"], right: ["tray"] }
+        },
+        launcher: { terminal: "alacritty -e" },
         screenCorners: 0,
-        windowGap: 8,
         clock: { twelveHour: false, seconds: true },
-        bubbles: { left: ["load", "screenshot", "color", "power"], right: ["tray"] },
         motion: { bounce: 1, pull: 1 },
         popups: { notification: 5, indicator: 1.5 },
         lockScreen: { font: "Inter", rounding: 1, glassBlur: 1, wallpaperBlur: 0 },
         fonts: { text: "Inter", clock: "GeistMono Nerd Font", icons: "GeistMono Nerd Font" },
         folders: { screenshots: "~/Pictures/Screenshots", wallpapers: "~/Pictures/Wallpapers" },
-        nightLight: { latitude: 52.5, longitude: 13.4 },
-        terminal: "alacritty -e"
+        nightLight: { latitude: 52.5, longitude: 13.4 }
     })
     property var values: defaults
 
-    readonly property bool notch: values.notch
-    readonly property bool black: values.black
+    readonly property bool notch: values.notch.enabled
+    readonly property bool black: values.notch.black
+    readonly property int windowGap: values.notch.windowGap
+    readonly property var bubbles: values.notch.bubbles
+    readonly property string terminal: values.launcher.terminal
     readonly property int screenCorners: values.screenCorners
-    readonly property int windowGap: values.windowGap
     readonly property var clock: values.clock
-    readonly property var bubbles: values.bubbles
     readonly property var motion: values.motion
     readonly property var popups: values.popups
     readonly property var lockScreen: values.lockScreen
     readonly property var fonts: values.fonts
     readonly property var folders: values.folders
     readonly property var nightLight: values.nightLight
-    readonly property string terminal: values.terminal
 
     // JSON with // and /* */ comments and trailing commas. Strings are matched first, so
     // nothing inside them is touched.
@@ -80,8 +82,9 @@ Singleton {
             const user = parse(text.trim() || "{}");
             if (typeof user !== "object" || user === null || Array.isArray(user)) throw new Error("it should be one { } block");
             const merged = merge(defaults, user, "", problems);
-            const known = [...defaults.bubbles.left, ...defaults.bubbles.right];
-            for (const name of [...merged.bubbles.left, ...merged.bubbles.right])
+            const all = bubbles => [...bubbles.left, ...bubbles.right];
+            const known = all(defaults.notch.bubbles);
+            for (const name of all(merged.notch.bubbles))
                 if (!known.includes(name)) problems.push("There is no bubble " + JSON.stringify(name));
             for (const key of ["rounding", "glassBlur", "wallpaperBlur"])
                 if (merged.lockScreen[key] > 1) {
