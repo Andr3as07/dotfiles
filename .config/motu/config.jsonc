@@ -5,7 +5,7 @@
     "notch": {
         "enabled": false, // a notch attached to the top edge instead of a floating pill
         "black": false, // black background instead of the theme's
-        "windowGap": 8, // free space above and below the pill, in pixels. A notch only has it below
+        "windowGap": 6, // free space above and below the pill, in pixels. A notch only has it below
 
         // Around it while the mouse is on it
         "bubbles": {
