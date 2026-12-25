@@ -19,12 +19,38 @@ Singleton {
     property bool accepted: false // about to unlock
     signal shake
 
+    // LockScreen fades to black before locking, and from the lock screen to the desktop after unlocking
+    readonly property int fadeTime: 300
+    property bool entering: false
+    property bool leaving: false
+    property int coveredScreens: 0
+
     function lock() {
-        if (locked) return;
+        if (entering || locked && !accepted) return;
+        leave.stop();
+        gone.stop();
         password = "";
-        checking = rejected = accepted = false;
+        checking = rejected = accepted = leaving = false;
         marker.setText("1");
+        if (locked) return; // was about to unlock
+        coveredScreens = 0;
+        entering = true;
+        latest.restart();
+    }
+    function covered() {
+        if (++coveredScreens >= Quickshell.screens.length) finishLocking();
+    }
+    function finishLocking() {
+        latest.stop();
         locked = true;
+    }
+    onSecureChanged: if (secure) entering = false
+
+    // Locks at the latest now, whatever became of the fading
+    Timer {
+        id: latest
+        interval: 800
+        onTriggered: root.finishLocking()
     }
     function submit() {
         if (!locked || !password || checking || accepted) return;
@@ -40,8 +66,13 @@ Singleton {
     }
 
     onPasswordChanged: if (password) rejected = false
-    onLockedChanged: Quickshell.watchFiles = !locked // no reloads in between
-    Component.onCompleted: Quickshell.watchFiles = !locked
+    // No reloads in between
+    readonly property bool busy: locked || entering || leaving
+    onBusyChanged: Quickshell.watchFiles = !busy
+    Component.onCompleted: {
+        locked = locked; // from now on only set here, not by writing the marker
+        Quickshell.watchFiles = !busy;
+    }
 
     PamContext {
         id: pam
@@ -57,6 +88,7 @@ Singleton {
             root.password = "";
             root.checking = false;
             root.accepted = true;
+            root.leaving = true; // drawn behind the lock already, so nothing flashes in between
             leave.start();
         }
     }
@@ -64,10 +96,19 @@ Singleton {
     // Shows the open lock for a moment
     Timer {
         id: leave
-        interval: 650
+        interval: 550
         onTriggered: {
             marker.setText("0");
             root.locked = false;
+            gone.start();
+        }
+    }
+    // Faded out
+    Timer {
+        id: gone
+        interval: root.fadeTime + 50
+        onTriggered: {
+            root.leaving = false;
             root.accepted = false;
         }
     }
