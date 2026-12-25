@@ -38,6 +38,18 @@ client.focused_inactive $surface $surface $fg    $surface  $surface
 client.unfocused        $surface $bg      $fg    $surface  $surface
 client.urgent           $urgent  $urgent  $ink   $urgent   $urgent
 
+### Look and feel, after the Hyprland config
+#
+# No title bars, only a border
+default_border pixel 2
+default_floating_border pixel 2
+# Between windows and to the edges of the screen
+gaps inner 8
+# Motu already keeps a gap below the pill (windowGap)
+gaps top -8
+# Split the longer side of the focused window, like Hyprland's dwindle layout
+exec ~/.config/sway/dwindle.py
+
 ### Output configuration
 #
 # A link to the wallpaper picked in Motu (Super+Shift+W)
@@ -170,6 +182,9 @@ input type:keyboard {
     bindsym $mod+Shift+8 move container to workspace number 8
     bindsym $mod+Shift+9 move container to workspace number 9
     bindsym $mod+Shift+0 move container to workspace number 10
+    # Scroll through the workspaces
+    bindsym --whole-window $mod+button4 workspace prev
+    bindsym --whole-window $mod+button5 workspace next
     # Note: workspaces can have any name you want, not just numbers.
     # We just use 1-10 as the default.
 #
