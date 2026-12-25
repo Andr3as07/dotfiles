@@ -25,7 +25,7 @@
 
     "clock": {
         "twelveHour": false, // 3:04 PM instead of 15:04
-        "seconds": true
+        "seconds": false
     },
 
     // 0 is none, 1 is normal, 2 is twice as much
