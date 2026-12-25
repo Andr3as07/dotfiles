@@ -249,28 +249,6 @@ bindsym $mod+r mode "resize"
     # Special key to take a screenshot with grim
     bindsym Print exec grim
 
-#
-# Status Bar:
-#
-# Read `man 5 sway-bar` for more information about this section.
-bar {
-    position top
-
-    # When the status_command prints a new line to stdout, swaybar updates.
-    # The default just shows the current date and time.
-    status_command while date +'%Y-%m-%d %X'; do sleep 1; done
-
-    colors {
-        statusline $fg
-        background $bg
-        #                  border   background text
-        focused_workspace  $accent  $accent    $ink
-        active_workspace   $surface $surface   $fg
-        inactive_workspace $bg      $bg        $fg
-        urgent_workspace   $urgent  $urgent    $ink
-    }
-}
-
 # Settings for this PC only, not in the dotfiles
 include ~/.config/sway/config.local
 

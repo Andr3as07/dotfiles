@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.I3
 
 // What the lock screen looks like: the wallpaper with a big clock of frosted glass,
 // and a pill that takes the password
@@ -13,13 +12,7 @@ FocusScope {
     // From the lock screen (0) to the desktop (1): the picture disappears, the pill moves to
     // where Motu's pill is, and the time shrinks into it
     property real flight: 0
-    property string monitor
-    readonly property int pillTop: {
-        // Workspaces start below the sway bar
-        const space = I3.workspaces.values.find(w => w.active && w.monitor?.name === monitor)?.lastIpcObject?.rect;
-        const screen = I3.monitors.values.find(m => m.name === monitor)?.lastIpcObject?.rect;
-        return (space && screen ? space.y - screen.y : 0) + (Config.notch ? 0 : 8);
-    }
+    readonly property int pillTop: Config.notch ? 0 : 8
 
     // The time lands a little before the end, then the pill's own clock takes over
     readonly property real approach: Math.min(1, flight / 0.85)

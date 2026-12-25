@@ -162,7 +162,7 @@ ShellRoot {
 
             screen: modelData
             anchors.top: true
-            exclusiveZone: 0 // sit below the sway bar, reserve no space
+            exclusiveZone: top + 35 + top // windows start below the pill
             color: "transparent"
             // Fixed at the largest size plus the shadow, only the island inside it is animated
             readonly property int maxHeight: 820

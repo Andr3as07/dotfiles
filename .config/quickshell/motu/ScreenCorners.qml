@@ -31,7 +31,7 @@ Variants {
                 }
                 implicitWidth: Math.max(1, Config.screenCorners)
                 implicitHeight: implicitWidth
-                exclusionMode: ExclusionMode.Ignore // over the sway bar too
+                exclusionMode: ExclusionMode.Ignore // not below the space kept free for the pill
                 WlrLayershell.layer: WlrLayer.Overlay
                 WlrLayershell.namespace: "motu-corner"
                 color: "transparent"

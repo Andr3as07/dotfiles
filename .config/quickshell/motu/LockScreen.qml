@@ -100,7 +100,6 @@ Scope {
                 id: farewell
 
                 LockView {
-                    monitor: cover.modelData.name
                     flight: Lock.locked ? 0 : 1
                     // On top of the same pill by now, so this hides the last differences
                     opacity: Lock.flying ? 1 : 0
