@@ -53,6 +53,16 @@ WlSessionLock {
                 }
             }
 
+            MultiEffect {
+                anchors.fill: parent
+                visible: Config.lockScreen.wallpaperBlur > 0
+                source: wall
+                autoPaddingEnabled: false
+                blurEnabled: true
+                blurMax: 64
+                blur: Config.lockScreen.wallpaperBlur
+            }
+
             // Darker, most of all at the top and bottom
             Rectangle {
                 anchors.fill: parent
@@ -93,7 +103,7 @@ WlSessionLock {
                         time: time.date
                         seconds: false
                         color: "white"
-                        font.family: Config.fonts.text
+                        font.family: Config.lockScreen.font
                         font.pixelSize: clock.em
                         font.weight: Font.Black
                         font.features: ({ tnum: 1 })
@@ -108,7 +118,7 @@ WlSessionLock {
                     autoPaddingEnabled: false
                     blurEnabled: true
                     blurMax: 64
-                    blur: Math.min(1, clock.em / 640)
+                    blur: Math.min(1, clock.em / 640) * Config.lockScreen.rounding
                 }
 
                 MultiEffect {
@@ -139,7 +149,7 @@ WlSessionLock {
                     autoPaddingEnabled: false
                     blurEnabled: true
                     blurMax: 64
-                    blur: 1
+                    blur: Config.lockScreen.glassBlur
                     contrast: -0.55 // dark places become readable too
                     brightness: 0.4
                     colorization: 0.65

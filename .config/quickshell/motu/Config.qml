@@ -17,6 +17,7 @@ Singleton {
         bubbles: { left: ["load", "screenshot", "color", "power"], right: ["tray"] },
         motion: { bounce: 1, pull: 1 },
         popups: { notification: 5, indicator: 1.5 },
+        lockScreen: { font: "Inter", rounding: 1, glassBlur: 1, wallpaperBlur: 0 },
         fonts: { text: "Inter", clock: "GeistMono Nerd Font", icons: "GeistMono Nerd Font" },
         folders: { screenshots: "~/Pictures/Screenshots", wallpapers: "~/Pictures/Wallpapers" },
         nightLight: { latitude: 52.5, longitude: 13.4 },
@@ -31,6 +32,7 @@ Singleton {
     readonly property var bubbles: values.bubbles
     readonly property var motion: values.motion
     readonly property var popups: values.popups
+    readonly property var lockScreen: values.lockScreen
     readonly property var fonts: values.fonts
     readonly property var folders: values.folders
     readonly property var nightLight: values.nightLight
@@ -78,7 +80,16 @@ Singleton {
             const merged = merge(defaults, user, "", problems);
             const known = [...defaults.bubbles.left, ...defaults.bubbles.right];
             for (const name of [...merged.bubbles.left, ...merged.bubbles.right])
-                if (!known.includes(name)) problems.push("There is no bubble " + JSON.stringify(name));            values = merged;
+                if (!known.includes(name)) problems.push("There is no bubble " + JSON.stringify(name));
+            for (const key of ["rounding", "glassBlur", "wallpaperBlur"])
+                if (merged.lockScreen[key] > 1) {
+                    problems.push("lockScreen." + key + " goes from 0 to 1");
+                    merged.lockScreen[key] = 1;
+                }
+            // Qt would silently use another one
+            for (const name of new Set([merged.lockScreen.font, ...Object.values(merged.fonts)]))
+                if (!Qt.fontFamilies().includes(name)) problems.push("The font " + JSON.stringify(name) + " isn't installed");
+            values = merged;
         } catch (error) {
             problems.push("Not applied: " + error.message); // the last good values stay
         }
