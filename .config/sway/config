@@ -264,6 +264,9 @@ bindsym $mod+r mode "resize"
     # Special key to take a screenshot with grim
     bindsym Print exec grim
 
+# Settings for one login session only, e.g. session-veilfx.desktop.conf
+include ~/.config/sway/session-${DESKTOP_SESSION##*/}.conf
+
 # Settings for this PC only, not in the dotfiles
 include ~/.config/sway/config.local
 
