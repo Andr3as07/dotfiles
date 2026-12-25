@@ -167,7 +167,7 @@ WlSessionLock {
 
                 x: Math.round((parent.width - width) / 2 + offset)
                 y: Math.round(surface.height * 0.036)
-                width: 52 + (note ? label.implicitWidth + 12 : dots.count ? dots.width + 12 : 0)
+                width: note ? label.implicitWidth + 36 : dots.count ? Math.max(52, dots.wanted + 36) : 52
                 height: 34
                 radius: height / 2
                 color: Lock.accepted ? Theme.green : Theme.bg
@@ -182,19 +182,22 @@ WlSessionLock {
                 }
 
                 Text {
-                    id: icon
-                    x: 18
-                    anchors.verticalCenter: parent.verticalCenter
+                    // Makes room for the dots and notes
+                    anchors.centerIn: parent
+                    opacity: pill.note || dots.count ? 0 : 1
                     text: Lock.accepted ? "\u{F033F}" : "\u{F033E}" // lock-open, lock
-                    color: Lock.accepted ? Theme.greenInk : Lock.rejected ? Theme.red : Theme.fg
+                    color: Lock.accepted ? Theme.greenInk : Theme.fg
                     font.family: Config.fonts.icons
                     font.pixelSize: 16
+
+                    Behavior on opacity {
+                        NumberAnimation { duration: 120 }
+                    }
                 }
 
                 Text {
                     id: label
-                    x: 46
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.centerIn: parent
                     text: pill.note
                     color: Lock.rejected ? Theme.red : Theme.muted
                     font.family: Config.fonts.text
@@ -204,25 +207,35 @@ WlSessionLock {
 
                 Row {
                     id: dots
-                    readonly property int count: pill.note || Lock.accepted ? 0 : Math.min(24, Lock.password.length)
-                    x: 46
+                    readonly property int most: 24
+                    readonly property int count: pill.note || Lock.accepted ? 0 : Math.min(most, Lock.password.length)
+                    readonly property int wanted: Math.max(0, count * (7 + spacing) - spacing)
+                    property real taken: wanted // slides, so the others don't jump when one is added
+
+                    x: (pill.width - taken) / 2
                     anchors.verticalCenter: parent.verticalCenter
-                    width: count * 11 - 4
                     spacing: 4
 
+                    Behavior on taken {
+                        CriticalSpring { speed: 0.4 }
+                    }
+
+                    // Always all of them: changing their number would draw every dot anew
                     Repeater {
-                        model: dots.count
+                        model: dots.most
 
                         Rectangle {
+                            required property int index
+
                             width: 7
                             height: 7
                             radius: 3.5
                             color: Theme.fg
+                            opacity: index < dots.count ? 1 : 0
+                            scale: opacity
 
-                            NumberAnimation on scale {
-                                from: 0
-                                to: 1
-                                duration: 120
+                            Behavior on opacity {
+                                NumberAnimation { duration: 120 }
                             }
                         }
                     }
