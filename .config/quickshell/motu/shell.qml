@@ -162,15 +162,15 @@ ShellRoot {
 
             screen: modelData
             anchors.top: true
-            exclusiveZone: top + 35 + Config.windowGap // windows start below the pill
+            exclusiveZone: top + 35 + Config.windowGap // windows start below the island
             color: "transparent"
             // Fixed at the largest size plus the shadow, only the island inside it is animated
             readonly property int maxHeight: 820
             readonly property int shadowRoom: 32
-            readonly property int top: Config.notch ? 0 : 8 // distance of the island from the edge
-            readonly property int bubbleTop: Config.notch ? 4 : 8
+            readonly property int top: Config.notch ? 0 : Config.windowGap // distance of the island from the edge
+            readonly property int bubbleTop: Config.notch ? 4 : top
             implicitWidth: Math.max(theme.implicitWidth + 2 * shadowRoom, 1100) // room for the bubbles
-            implicitHeight: 8 + maxHeight + shadowRoom
+            implicitHeight: top + maxHeight + shadowRoom
 
             // Clicks next to the island go through
             mask: Region {
@@ -357,7 +357,7 @@ ShellRoot {
                     reachX: island.width / 2
                     reachY: island.height / 2
                     pullX: 7
-                    pullY: Config.notch ? 0 : 4 // a notch stays on the edge
+                    pullY: Math.min(4, window.top) // stays on the screen, and a notch on its edge
                 }
 
                 x: (parent.width - width) / 2 + lean.x

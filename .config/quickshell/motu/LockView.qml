@@ -12,7 +12,7 @@ FocusScope {
     // From the lock screen (0) to the desktop (1): the picture disappears, the pill moves to
     // where Motu's pill is, and the time shrinks into it
     property real flight: 0
-    readonly property int pillTop: Config.notch ? 0 : 8
+    readonly property int pillTop: Config.notch ? 0 : Config.windowGap
 
     // The time lands a little before the end, then the pill's own clock takes over
     readonly property real approach: Math.min(1, flight / 0.85)
