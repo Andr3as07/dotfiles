@@ -44,8 +44,8 @@
     "lockScreen": {
         "font": "Inter", // of the big clock, in its thickest style
         "rounding": 1, // of the digits' corners. Very thin fonts may need less
-        "glassBlur": 0.5, // of the wallpaper behind the digits
-        "wallpaperBlur": 0.3 // of the whole wallpaper
+        "glassBlur": 0.8, // of the wallpaper behind the digits
+        "wallpaperBlur": 0 // of the whole wallpaper
     },
 
     "fonts": {
