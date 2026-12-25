@@ -170,7 +170,7 @@ WlSessionLock {
                 width: note ? label.implicitWidth + 36 : dots.count ? Math.max(52, dots.wanted + 36) : 52
                 height: 34
                 radius: height / 2
-                color: Lock.accepted ? Theme.green : Theme.bg
+                color: Lock.accepted ? Theme.green : Lock.rejected ? Theme.redWash : Theme.bg
                 clip: true
 
                 Behavior on width {
@@ -199,7 +199,7 @@ WlSessionLock {
                     id: label
                     anchors.centerIn: parent
                     text: pill.note
-                    color: Lock.rejected ? Theme.red : Theme.muted
+                    color: Lock.rejected ? Theme.redText : Theme.muted
                     font.family: Config.fonts.text
                     font.pixelSize: 12
                     font.weight: Font.Medium

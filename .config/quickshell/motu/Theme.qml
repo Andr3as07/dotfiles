@@ -18,6 +18,8 @@ Singleton {
     property color fg: shown.foreground
     property color accent: shown.accent
     property color red: shown.colors[1] // warnings
+    readonly property color redWash: mix(bg, red, 0.17) // behind urgent things
+    readonly property color redText: mix(red, fg, 0.35) // some reds are too dark to read
     property color green: shown.colors[2] // success
     readonly property color greenInk: pickInk(green, bg, fg)
     property color ink: inkOf(shown) // text on the accent color

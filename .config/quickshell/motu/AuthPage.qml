@@ -326,7 +326,7 @@ Panel {
             text: info || page.action
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: page.rejected || info && page.flow.supplementaryIsError ? Theme.red : info ? Theme.soft : Theme.faint
+            color: page.rejected || info && page.flow.supplementaryIsError ? Theme.redText : info ? Theme.soft : Theme.faint
             font.family: Config.fonts.text
             font.pixelSize: 11
         }

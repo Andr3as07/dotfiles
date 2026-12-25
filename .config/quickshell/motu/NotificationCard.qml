@@ -27,7 +27,7 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + 22
     radius: 17
-    color: urgent ? Theme.mix(Theme.bg, Theme.red, 0.17) : base
+    color: urgent ? Theme.redWash : base
 
     MouseArea {
         anchors.fill: parent
@@ -74,7 +74,7 @@ Rectangle {
             text: (card.urgent ? ["Urgent", card.app] : [card.app]).filter(part => part).join(" \u00B7 ")
             textFormat: Text.PlainText
             elide: Text.ElideRight
-            color: card.urgent ? Theme.mix(Theme.red, Theme.fg, 0.35) : Theme.muted // some reds are too dark
+            color: card.urgent ? Theme.redText : Theme.muted
             font.family: Config.fonts.text
             font.pixelSize: 11
             font.weight: card.urgent ? Font.DemiBold : Font.Normal
