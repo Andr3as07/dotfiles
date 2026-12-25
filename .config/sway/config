@@ -182,6 +182,8 @@ input type:keyboard {
     bindsym $mod+Shift+8 move container to workspace number 8
     bindsym $mod+Shift+9 move container to workspace number 9
     bindsym $mod+Shift+0 move container to workspace number 10
+    # Move the whole workspace to the next monitor, focus goes with it
+    bindsym $mod+x move workspace to output right
     # Scroll through the workspaces
     bindsym --whole-window $mod+button4 workspace prev
     bindsym --whole-window $mod+button5 workspace next
