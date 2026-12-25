@@ -4,6 +4,7 @@
     "notch": false, // attached to the top edge instead of floating below it
     "black": false, // black background instead of the theme's
     "screenCorners": 0, // rounds the corners of the screen, in pixels. 0 is off, 16 a good start
+    "windowGap": 8, // free space between the pill or notch and the windows below it, in pixels
 
     "clock": {
         "twelveHour": false, // 3:04 PM instead of 15:04
