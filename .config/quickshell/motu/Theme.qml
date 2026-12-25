@@ -115,17 +115,16 @@ Singleton {
             colors
         }, null, 2));
 
-        // Back to the wallpaper last used with this theme, the reload shows it
+        // Back to the wallpaper last used with this theme
         const wallpaper = Settings.themeWallpapers[name] ?? "";
-        if (wallpaper) Settings.wallpaper = wallpaper;
+        if (wallpaper) Wallpapers.apply(wallpaper);
 
         // wal: -n leaves the wallpaper alone. pip puts it in ~/.local/bin, which Sway's PATH lacks.
         Quickshell.execDetached(["sh", "-c", `
             PATH="$PATH:$HOME/.local/bin"
-            [ -f "$2" ] && ln -sfn "$2" "$3"
             command -v wal >/dev/null && wal -q -n -f "$1"
             swaymsg reload`,
-            "sh", walFile.path, wallpaper ? Wallpapers.folder + wallpaper : "", Wallpapers.link]);
+            "sh", walFile.path]);
     }
 
     FileView {

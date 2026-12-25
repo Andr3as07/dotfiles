@@ -10,7 +10,7 @@ Singleton {
 
     readonly property string folder: Config.expand(Config.folders.wallpapers) + "/"
     onFolderChanged: refresh()
-    // Sway shows this link, so its config never has to change
+    // Sway's config shows this link at login, so it never has to change
     readonly property string link: Quickshell.statePath("wallpaper")
     property var files: [] // relative to the folder
 
@@ -31,7 +31,11 @@ Singleton {
     }
     function apply(file) {
         remember(file);
-        Quickshell.execDetached(["sh", "-c", 'ln -sfn "$1" "$2" && swaymsg "output * bg $2 fill"', "sh", folder + file, link]);
+        // Grows out of the island
+        Quickshell.execDetached(["sh", "-c", `
+            [ -f "$1" ] && ln -sfn "$1" "$2" &&
+            awww img -t grow --transition-pos top --transition-duration 1.5 --transition-fps 144 "$1"`,
+            "sh", folder + file, link]);
     }
     function remember(file) {
         Settings.wallpaper = file;

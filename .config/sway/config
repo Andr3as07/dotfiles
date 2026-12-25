@@ -52,8 +52,10 @@ exec ~/.config/sway/dwindle.py
 
 ### Output configuration
 #
-# A link to the wallpaper picked in Motu (Super+Shift+W)
-output * bg ~/.local/state/motu/wallpaper fill $bg
+# A link to the wallpaper picked in Motu (Super+Shift+W), which animates the change.
+# No "output * bg" here, its swaybg could cover awww.
+# The pause matters: awww-daemon 0.12.1 crashes on a picture sent before it knows the monitors
+exec "awww-daemon & sleep 1; awww img -t none ~/.local/state/motu/wallpaper"
 #
 # Example configuration:
 #
