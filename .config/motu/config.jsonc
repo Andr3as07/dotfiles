@@ -21,7 +21,7 @@
         "terminal": "alacritty -e"
     },
 
-    "screenCorners": 0, // rounds the corners of the screen, in pixels. 0 is off, 16 a good start
+    "screenCorners": 16, // rounds the corners of the screen, in pixels. 0 is off, 16 a good start
 
     "clock": {
         "twelveHour": false, // 3:04 PM instead of 15:04
