@@ -72,13 +72,21 @@ FocusScope {
 
     SystemClock {
         id: time
-        precision: view.flight > 0 && Config.clock.seconds ? SystemClock.Seconds : SystemClock.Minutes
+        precision: Config.clock.seconds ? SystemClock.Seconds : SystemClock.Minutes
+    }
+    TextMetrics {
+        id: sample
+        text: "00:00" + (Config.clock.seconds ? ":00" : "") + (Config.clock.twelveHour ? " AM" : "")
+        font.family: Config.lockScreen.font
+        font.pixelSize: 100
+        font.weight: Font.Black
     }
 
     Item {
         id: clock
 
-        readonly property real em: Math.round(view.height * 0.235)
+        // Smaller if the time is too long for the screen
+        readonly property real em: Math.round(Math.min(view.height * 0.235, view.width * 90 / sample.advanceWidth))
         readonly property int room: em * 0.3 // for the shadow and the rolling digits
 
         x: (parent.width - width) / 2
@@ -95,15 +103,12 @@ FocusScope {
         Item {
             id: sharp
             anchors.fill: parent
-            visible: false
-            layer.enabled: true
 
             RollingClock {
                 id: digits
                 x: clock.room
                 y: clock.room
                 time: time.date
-                seconds: false
                 color: "white"
                 font.family: Config.lockScreen.font
                 font.pixelSize: Math.max(1, clock.em)
@@ -111,10 +116,18 @@ FocusScope {
                 font.features: ({ tnum: 1 })
             }
         }
+        // Hides the digits. With visible: false they would neither roll nor follow the settings.
+        ShaderEffectSource {
+            id: drawn
+            anchors.fill: parent
+            visible: false
+            sourceItem: sharp
+            hideSource: true
+        }
         MultiEffect {
             id: soft
             anchors.fill: parent
-            source: sharp
+            source: drawn
             visible: false
             layer.enabled: true
             autoPaddingEnabled: false
