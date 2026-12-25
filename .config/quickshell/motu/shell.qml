@@ -326,6 +326,7 @@ ShellRoot {
 
             RectangularShadow {
                 anchors.fill: island
+                visible: !Lock.flying
                 radius: island.radius
                 offset.y: 4
                 blur: 20
@@ -333,11 +334,11 @@ ShellRoot {
             }
 
             Ear {
-                visible: Config.notch
+                visible: Config.notch && !Lock.flying
                 x: island.x - size
             }
             Ear {
-                visible: Config.notch
+                visible: Config.notch && !Lock.flying
                 rightSide: true
                 x: island.x + island.width - 1
             }
@@ -345,6 +346,8 @@ ShellRoot {
             // Unlike clip: true, this also clips to the rounded corners
             ClippingRectangle {
                 id: island
+
+                opacity: Lock.flying ? 0 : 1 // LockView is moving another one here
 
                 readonly property Lean lean: Lean {
                     active: hover.hovered

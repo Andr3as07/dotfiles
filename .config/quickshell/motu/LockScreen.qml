@@ -100,11 +100,16 @@ Scope {
                 id: farewell
 
                 LockView {
-                    opacity: Lock.locked ? 1 : 0
-                    layer.enabled: opacity < 1
+                    monitor: cover.modelData.name
+                    flight: Lock.locked ? 0 : 1
+                    // On top of the same pill by now, so this hides the last differences
+                    opacity: Lock.flying ? 1 : 0
 
+                    Behavior on flight {
+                        NumberAnimation { duration: Lock.flightTime; easing.type: Easing.InOutCubic }
+                    }
                     Behavior on opacity {
-                        NumberAnimation { duration: Lock.fadeTime; easing.type: Easing.InOutQuad }
+                        NumberAnimation { duration: 150 }
                     }
                 }
             }

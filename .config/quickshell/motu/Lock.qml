@@ -19,18 +19,22 @@ Singleton {
     property bool accepted: false // about to unlock
     signal shake
 
-    // LockScreen fades to black before locking, and from the lock screen to the desktop after unlocking
+    // LockScreen fades to black before locking. After unlocking, the desktop appears
+    // while the time flies into its pill.
     readonly property int fadeTime: 300
+    readonly property int flightTime: 600
     property bool entering: false
     property bool leaving: false
+    property bool flying: false // the desktop's own pill is hidden meanwhile
     property int coveredScreens: 0
 
     function lock() {
         if (entering || locked && !accepted) return;
         leave.stop();
+        landing.stop();
         gone.stop();
         password = "";
-        checking = rejected = accepted = leaving = false;
+        checking = rejected = accepted = leaving = flying = false;
         marker.setText("1");
         if (locked) return; // was about to unlock
         coveredScreens = 0;
@@ -88,6 +92,7 @@ Singleton {
             root.password = "";
             root.checking = false;
             root.accepted = true;
+            root.flying = true;
             root.leaving = true; // drawn behind the lock already, so nothing flashes in between
             leave.start();
         }
@@ -100,13 +105,21 @@ Singleton {
         onTriggered: {
             marker.setText("0");
             root.locked = false;
+            landing.start();
+        }
+    }
+    // The time has arrived in the pill on the desktop, which takes over
+    Timer {
+        id: landing
+        interval: root.flightTime + 20
+        onTriggered: {
+            root.flying = false;
             gone.start();
         }
     }
-    // Faded out
     Timer {
         id: gone
-        interval: root.fadeTime + 50
+        interval: 200
         onTriggered: {
             root.leaving = false;
             root.accepted = false;

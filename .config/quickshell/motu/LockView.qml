@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.I3
 
 // What the lock screen looks like: the wallpaper with a big clock of frosted glass,
 // and a pill that takes the password
@@ -9,44 +10,69 @@ FocusScope {
 
     readonly property bool ready: picture.status !== Image.Loading
 
-    Item {
-        id: wall
-        anchors.fill: parent
+    // From the lock screen (0) to the desktop (1): the picture disappears, the pill moves to
+    // where Motu's pill is, and the time shrinks into it
+    property real flight: 0
+    property string monitor
+    readonly property int pillTop: {
+        // Workspaces start below the sway bar
+        const space = I3.workspaces.values.find(w => w.active && w.monitor?.name === monitor)?.lastIpcObject?.rect;
+        const screen = I3.monitors.values.find(m => m.name === monitor)?.lastIpcObject?.rect;
+        return (space && screen ? space.y - screen.y : 0) + (Config.notch ? 0 : 8);
+    }
 
+    // The time lands a little before the end, then the pill's own clock takes over
+    readonly property real approach: Math.min(1, flight / 0.85)
+    readonly property real takeover: Math.max(0, (flight - 0.85) / 0.15)
+
+    function between(from, to) {
+        return from + (to - from) * flight;
+    }
+
+    Item {
+        anchors.fill: parent
+        opacity: Math.max(0, 1 - flight * 1.25)
+        layer.enabled: opacity < 1 // fades as one picture
+
+        Item {
+            id: wall
+            anchors.fill: parent
+
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.bg
+            }
+            LockWallpaper {
+                id: picture
+                anchors.fill: parent
+            }
+        }
+
+        MultiEffect {
+            anchors.fill: parent
+            visible: Config.lockScreen.wallpaperBlur > 0
+            source: wall
+            autoPaddingEnabled: false
+            blurEnabled: true
+            blurMax: 64
+            blur: Config.lockScreen.wallpaperBlur
+        }
+
+        // Darker, most of all at the top and bottom
         Rectangle {
             anchors.fill: parent
-            color: Theme.bg
-        }
-        LockWallpaper {
-            id: picture
-            anchors.fill: parent
-        }
-    }
-
-    MultiEffect {
-        anchors.fill: parent
-        visible: Config.lockScreen.wallpaperBlur > 0
-        source: wall
-        autoPaddingEnabled: false
-        blurEnabled: true
-        blurMax: 64
-        blur: Config.lockScreen.wallpaperBlur
-    }
-
-    // Darker, most of all at the top and bottom
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#8c000000" }
-            GradientStop { position: 0.35; color: "#4d000000" }
-            GradientStop { position: 0.7; color: "#4d000000" }
-            GradientStop { position: 1; color: "#8c000000" }
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#8c000000" }
+                GradientStop { position: 0.35; color: "#4d000000" }
+                GradientStop { position: 0.7; color: "#4d000000" }
+                GradientStop { position: 1; color: "#8c000000" }
+            }
         }
     }
 
     SystemClock {
         id: time
-        precision: SystemClock.Minutes
+        precision: view.flight > 0 && Config.clock.seconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     Item {
@@ -55,9 +81,15 @@ FocusScope {
         readonly property real em: Math.round(view.height * 0.235)
         readonly property int room: em * 0.3 // for the shadow and the rolling digits
 
-        anchors.centerIn: parent
+        x: (parent.width - width) / 2
+        y: (parent.height - height) / 2
         width: digits.implicitWidth + 2 * room
         height: digits.implicitHeight + 2 * room
+        // Down to the size of the pill's clock, which takes over at the end
+        z: 1 // above the pill
+        scale: Math.pow(small.font.pixelSize / em, view.approach)
+        opacity: 1 - view.takeover
+        transform: Translate { y: (view.pillTop + 17.5 - view.height / 2) * view.approach }
 
         // The digits: blurred, and cut off again where they are half gone. That rounds all corners.
         Item {
@@ -145,25 +177,43 @@ FocusScope {
         property real offset: 0
         readonly property string note: Lock.rejected ? "Wrong password" : Lock.checking ? "Checking..." : ""
 
+        property real wanted: note ? label.implicitWidth + 36 : dots.count ? Math.max(52, dots.wanted + 36) : 52
+        property color tint: Lock.accepted ? Theme.green : Lock.rejected ? Theme.redWash : Theme.bg
+
+        // During the flight it becomes Motu's pill
         x: Math.round((parent.width - width) / 2 + offset)
-        y: Math.round(view.height * 0.036)
-        width: note ? label.implicitWidth + 36 : dots.count ? Math.max(52, dots.wanted + 36) : 52
-        height: 34
+        y: Math.round(view.between(view.height * 0.06, view.pillTop))
+        width: view.between(wanted, Math.max(132, small.implicitWidth + 30))
+        height: view.between(34, 35)
         radius: height / 2
-        color: Lock.accepted ? Theme.green : Lock.rejected ? Theme.redWash : Theme.bg
+        topLeftRadius: Config.notch ? view.between(radius, 0) : radius
+        topRightRadius: topLeftRadius
+        color: Theme.mix(tint, Theme.bg, Math.min(1, view.flight * 1.6))
         clip: true
 
-        Behavior on width {
+        Behavior on wanted {
             id: widening
-            BouncySpring { speed: 0.35; travel: Math.abs(widening.targetValue - pill.width) }
+            BouncySpring { speed: 0.35; travel: Math.abs(widening.targetValue - pill.wanted) }
         }
-        Behavior on color {
+        Behavior on tint {
             ColorAnimation { duration: 150 }
+        }
+
+        RollingClock {
+            id: small
+            anchors.centerIn: parent
+            opacity: view.takeover
+            visible: opacity > 0
+            time: time.date
+            font.family: Config.fonts.clock
+            font.pixelSize: 14
+            font.weight: Font.Medium
         }
 
         Text {
             // Makes room for the dots and notes
             anchors.centerIn: parent
+            scale: Math.max(0, 1 - view.flight * 3)
             opacity: pill.note || dots.count ? 0 : 1
             text: Lock.accepted ? "\u{F033F}" : "\u{F033E}" // lock-open, lock
             color: Lock.accepted ? Theme.greenInk : Theme.fg
